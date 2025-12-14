@@ -1,0 +1,2272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fouchika</title>
+    <style>
+        /* All your existing CSS remains the same */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            overflow: hidden;
+            height: 100vh;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, sans-serif;
+            cursor: url('s1.png'), auto;
+            background-color: black;
+        }
+        
+        .black-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: black;
+            z-index: 999;
+            opacity: 1;
+        }
+        
+        .game-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+        
+        .background {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('scene1.jpeg');
+            background-size: cover;
+            background-position: center;
+            z-index: 1;
+        }
+        
+        .character {
+            position: absolute;
+            right: 10%;
+            width: 650px;
+            height: 800px;
+            background-image: url('s1.png');
+            background-size: contain;
+            background-position: center bottom;
+            background-repeat: no-repeat;
+            cursor: pointer;
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 2;
+        }
+        
+        .character.big {
+            width: 850px;
+            height: 1000px;
+            right: 8%;
+            bottom: 8%;
+            transform: scale(1.05);
+        }
+        
+        .dialogue-box {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 20%;
+            background-color: rgba(20, 20, 30, 0.85);
+            z-index: 3;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+            backdrop-filter: blur(10px);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .input-container {
+            width: 70%;
+            display: flex;
+            gap: 12px;
+            margin-top: 10px;
+        }
+        
+        .input-container input {
+            flex-grow: 1;
+            padding: 12px 16px;
+            border-radius: 8px;
+            border: none;
+            background-color: rgba(255, 255, 255, 0.95);
+            font-size: 14px;
+            outline: none;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .input-container button {
+            padding: 12px 24px;
+            border-radius: 8px;
+            border: none;
+            background-color: #4a6fa5;
+            color: white;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: background-color 0.2s;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+        }
+        
+        .input-container button:hover {
+            background-color: #3a5a8a;
+        }
+        
+        .message-box {
+            width: 70%;
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 8px;
+            padding: 12px 16px;
+            margin-bottom: 12px;
+            min-height: 50px;
+            font-size: 14px;
+            line-height: 1.4;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .close-btn {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.2s;
+        }
+        
+        .close-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        
+        /* Scene1 Arrow */
+        .arrow-scene1 {
+            position: absolute;
+            left: 277px;
+            top: 184px;
+            width: 174px;
+            height: 88px;
+            cursor: pointer;
+            z-index: 4;
+            display: none;
+            pointer-events: none;
+        }
+        
+        .arrow-scene1.active {
+            display: block;
+            pointer-events: auto;
+        }
+        
+        .arrow-scene1::before {
+            content: "➔";
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 80px;
+            color: rgba(255, 255, 255, 0.9);
+            text-shadow: 0 0 25px rgba(255, 255, 255, 0.7);
+            animation: arrowGlow 1.5s infinite alternate;
+            filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.5));
+        }
+        
+        .arrow-scene1:hover::before {
+            color: rgba(255, 255, 255, 1);
+            transform: translate(-50%, -50%) scale(1.3);
+            text-shadow: 0 0 40px rgba(255, 255, 255, 1);
+        }
+        
+        @keyframes arrowGlow {
+            0% {
+                text-shadow: 0 0 15px rgba(255, 255, 255, 0.6);
+                opacity: 0.85;
+            }
+            100% {
+                text-shadow: 0 0 35px rgba(255, 255, 255, 0.95);
+                opacity: 1;
+            }
+        }
+        
+        /* Scene Backgrounds */
+        .scene2-background {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('scene2.jpeg');
+            background-size: cover;
+            background-position: center;
+            opacity: 0;
+            z-index: 5;
+            pointer-events: none;
+        }
+        
+        .scene2-background.show {
+            opacity: 1;
+            pointer-events: auto;
+            transition: opacity 1s ease;
+        }
+        
+        .scene3-background {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('scene3.jpeg');
+            background-size: cover;
+            background-position: center;
+            opacity: 0;
+            z-index: 6;
+            pointer-events: none;
+        }
+        
+        .scene3-background.show {
+            opacity: 1;
+            pointer-events: auto;
+            transition: opacity 1s ease;
+        }
+        
+        .scene4-background {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url(scene4.jpg);
+            background-size: cover;
+            background-position: center;
+            opacity: 0;
+            z-index: 7;
+            pointer-events: none;
+        }
+        
+        .scene4-background.show {
+            opacity: 1;
+            pointer-events: auto;
+            transition: opacity 1s ease;
+        }
+        
+        .scene5-background {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('scene5.jpeg');
+            background-size: cover;
+            background-position: center;
+            opacity: 0;
+            z-index: 8;
+            pointer-events: none;
+        }
+        
+        .scene5-background.show {
+            opacity: 1;
+            pointer-events: auto;
+            transition: opacity 1s ease;
+        }
+        
+        /* Scene6 Background */
+        .scene6-background {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('scene6.jpeg');
+            background-size: cover;
+            background-position: center;
+            opacity: 0;
+            z-index: 11;
+            pointer-events: none;
+        }
+        
+        .scene6-background.show {
+            opacity: 1;
+            pointer-events: auto;
+            transition: opacity 1s ease;
+        }
+        
+        /* Scene2 Arrow to Scene3 */
+        .arrow-scene2 {
+            position: absolute;
+            left: 573px;
+            top: 341px;
+            width: 311px;
+            height: 170px;
+            cursor: pointer;
+            z-index: 6;
+            display: none;
+            pointer-events: none;
+        }
+        
+        .arrow-scene2.active {
+            display: block;
+            pointer-events: auto;
+        }
+        
+        .arrow-scene2::before {
+            content: "➔";
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 100px;
+            color: rgba(255, 255, 255, 0.9);
+            text-shadow: 0 0 30px rgba(255, 255, 255, 0.8);
+            animation: arrowGlow 1.5s infinite alternate;
+            filter: drop-shadow(0 0 15px rgba(255, 255, 255, 0.6));
+        }
+        
+        .arrow-scene2:hover::before {
+            color: rgba(255, 255, 255, 1);
+            transform: translate(-50%, -50%) scale(1.3);
+            text-shadow: 0 0 50px rgba(255, 255, 255, 1);
+        }
+        
+        /* Scene3 Arrow back to Scene2 (appears after Beji conversation) - MOVED MORE TO THE RIGHT */
+        .arrow-scene3-back {
+            position: absolute;
+            left: 800px; /* Changed from 100px to 250px */
+            top: 300px;
+            width: 174px;
+            height: 88px;
+            cursor: pointer;
+            z-index: 7;
+            display: none;
+            pointer-events: none;
+        }
+        
+        .arrow-scene3-back.active {
+            display: block;
+            pointer-events: auto;
+        }
+        
+        .arrow-scene3-back::before {
+            content: "⬅";
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 80px;
+            color: rgba(255, 255, 255, 0.9);
+            text-shadow: 0 0 25px rgba(255, 255, 255, 0.7);
+            animation: arrowGlow 1.5s infinite alternate;
+            filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.5));
+        }
+        
+        .arrow-scene3-back:hover::before {
+            color: rgba(255, 255, 255, 1);
+            transform: translate(-50%, -50%) scale(1.3);
+            text-shadow: 0 0 40px rgba(255, 255, 255, 1);
+        }
+        
+        /* Scene2 Smaller Arrow to Scene4 (replaces original arrow) */
+        .arrow-scene2-to-scene4 {
+            position: absolute;
+            left: 750px;
+            top: 100px;
+            width: 150px;
+            height: 75px;
+            cursor: pointer;
+            z-index: 6;
+            display: none;
+            pointer-events: none;
+        }
+        
+        .arrow-scene2-to-scene4.active {
+            display: block;
+            pointer-events: auto;
+        }
+        
+        .arrow-scene2-to-scene4::before {
+            content: "➔";
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 60px;
+            color: rgba(255, 255, 255, 0.9);
+            text-shadow: 0 0 20px rgba(255, 255, 255, 0.7);
+            animation: arrowGlow 1.5s infinite alternate;
+            filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.5));
+        }
+        
+        .arrow-scene2-to-scene4:hover::before {
+            color: rgba(255, 255, 255, 1);
+            transform: translate(-50%, -50%) scale(1.3);
+            text-shadow: 0 0 35px rgba(255, 255, 255, 1);
+        }
+        
+        /* Scene2 Left Arrow to Scene5 (new) */
+        .arrow-scene2-to-scene5 {
+            position: absolute;
+            left: 200px;
+            top: 200px;
+            width: 174px;
+            height: 88px;
+            cursor: pointer;
+            z-index: 6;
+            display: none;
+            pointer-events: none;
+        }
+        
+        .arrow-scene2-to-scene5.active {
+            display: block;
+            pointer-events: auto;
+        }
+        
+        .arrow-scene2-to-scene5::before {
+            content: "⬅";
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 80px;
+            color: rgba(255, 255, 255, 0.9);
+            text-shadow: 0 0 25px rgba(255, 255, 255, 0.7);
+            animation: arrowGlow 1.5s infinite alternate;
+            filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.5));
+        }
+        
+        .arrow-scene2-to-scene5:hover::before {
+            color: rgba(255, 255, 255, 1);
+            transform: translate(-50%, -50%) scale(1.3);
+            text-shadow: 0 0 40px rgba(255, 255, 255, 1);
+        }
+        
+        /* Beji Matrix Character Styles */
+        .beji-character {
+            position: absolute;
+            left: 10%;
+            width: 650px;
+            height: 800px;
+            background-image: url('s22.png');
+            background-size: contain;
+            background-position: center bottom;
+            background-repeat: no-repeat;
+            cursor: pointer;
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 8;
+            display: none;
+        }
+        
+        .beji-character.active {
+            display: block;
+        }
+        
+        .beji-character.s21 {
+            background-image: url('s21.png');
+        }
+        
+        .beji-character.big {
+            width: 850px;
+            height: 1000px;
+            left: 8%;
+            bottom: 10%;
+            transform: scale(1.05);
+        }
+        
+        .beji-dialogue-box {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 20%;
+            background-color: rgba(40, 20, 20, 0.85);
+            z-index: 9;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+            backdrop-filter: blur(10px);
+            border-top: 1px solid rgba(255, 100, 100, 0.3);
+        }
+        
+        .beji-message-box {
+            width: 70%;
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 8px;
+            padding: 12px 16px;
+            margin-bottom: 12px;
+            min-height: 50px;
+            font-size: 14px;
+            line-height: 1.4;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        /* Scene4 Character Jannat Styles */
+        .jannat-character {
+            position: absolute;
+            right: 10%;
+            width: 650px;
+            height: 800px;
+            background-image: url('s31.png');
+            background-size: contain;
+            background-position: center bottom;
+            background-repeat: no-repeat;
+            cursor: pointer;
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 8;
+            display: none;
+        }
+        
+        .jannat-character.active {
+            display: block;
+        }
+        
+        .jannat-character.s32 {
+            background-image: url('s32.png');
+        }
+        
+        .jannat-character.big {
+            width: 850px;
+            height: 1000px;
+            right: 8%;
+            bottom: 10%;
+            transform: scale(1.05);
+        }
+        
+        .jannat-dialogue-box {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 20%;
+            background-color: rgba(20, 40, 20, 0.85);
+            z-index: 9;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+            backdrop-filter: blur(10px);
+            border-top: 1px solid rgba(100, 255, 100, 0.3);
+        }
+        
+        .jannat-message-box {
+            width: 70%;
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 8px;
+            padding: 12px 16px;
+            margin-bottom: 12px;
+            min-height: 50px;
+            font-size: 14px;
+            line-height: 1.4;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        /* Scene4 Arrow pointing down to return to Scene2 */
+        .arrow-scene4-back {
+            position: absolute;
+            left: 400px;
+            top: 500px;
+            width: 174px;
+            height: 88px;
+            cursor: pointer;
+            z-index: 8;
+            display: none;
+            pointer-events: none;
+        }
+        
+        .arrow-scene4-back.active {
+            display: block;
+            pointer-events: auto;
+        }
+        
+        .arrow-scene4-back::before {
+            content: "↓";
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 80px;
+            color: rgba(255, 255, 255, 0.9);
+            text-shadow: 0 0 25px rgba(255, 255, 255, 0.7);
+            animation: arrowGlow 1.5s infinite alternate;
+            filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.5));
+        }
+        
+        .arrow-scene4-back:hover::before {
+            color: rgba(255, 255, 255, 1);
+            transform: translate(-50%, -50%) scale(1.3);
+            text-shadow: 0 0 40px rgba(255, 255, 255, 1);
+        }
+        
+        /* Scene5 Sbou3i Character Styles */
+        .sbou3i-character {
+            position: absolute;
+            left: 8%;
+            bottom: 7%;
+            width: 650px;
+            height: 800px;
+            background-image: url('s41.png');
+            background-size: contain;
+            background-position: center bottom;
+            background-repeat: no-repeat;
+            cursor: pointer;
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 9;
+            display: none;
+        }
+        
+        .sbou3i-character.active {
+            display: block;
+        }
+        
+        .sbou3i-character.s42 {
+            background-image: url('s42.png');
+        }
+        
+        .sbou3i-character.big {
+            width: 850px;
+            height: 1000px;
+            left: 8%;
+            bottom: 10%;
+            transform: scale(1.1);
+        }
+        
+        .sbou3i-dialogue-box {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 20%;
+            background-color: rgba(20, 20, 40, 0.85);
+            z-index: 10;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+            backdrop-filter: blur(10px);
+            border-top: 1px solid rgba(100, 100, 255, 0.3);
+        }
+        
+        .sbou3i-message-box {
+            width: 70%;
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 8px;
+            padding: 12px 16px;
+            margin-bottom: 12px;
+            min-height: 50px;
+            font-size: 14px;
+            line-height: 1.4;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        /* Scene5 Arrow pointing up in the middle (appears after conversation) */
+        .arrow-scene5-up {
+            position: absolute;
+            left: 600px;
+            top: 200px;
+            width: 200px;
+            height: 100px;
+            cursor: pointer;
+            z-index: 10;
+            display: none;
+            pointer-events: none;
+        }
+        
+        .arrow-scene5-up.active {
+            display: block;
+            pointer-events: auto;
+        }
+        
+        .arrow-scene5-up::before {
+            content: "↑";
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 80px;
+            color: rgba(255, 255, 255, 0.9);
+            text-shadow: 0 0 25px rgba(255, 255, 255, 0.7);
+            animation: arrowGlow 1.5s infinite alternate;
+            filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.5));
+        }
+        
+        .arrow-scene5-up:hover::before {
+            color: rgba(255, 255, 255, 1);
+            transform: translate(-50%, -50%) scale(1.3);
+            text-shadow: 0 0 40px rgba(255, 255, 255, 1);
+        }
+        
+        /* Dr. Slimen Character Styles */
+        .slimen-character {
+            position: absolute;
+            right: 15%;
+            left:5%;
+            top: 10%;
+            bottom: 20%;
+            background-image: url('s51.png');
+            background-size: contain;
+            background-position: center bottom;
+            background-repeat: no-repeat;
+            cursor: pointer;
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 12;
+            display: none;
+        }
+        
+        .slimen-character.active {
+            display: block;
+        }
+        
+        .slimen-character.s52 {
+            background-image: url('s52.png');
+        }
+        
+        .slimen-character.big {
+            right: 8%;
+            bottom: 10%;
+            transform: scale(1.05);
+        }
+        
+        .slimen-dialogue-box {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 20%;
+            background-color: rgba(40, 30, 20, 0.85);
+            z-index: 13;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+            backdrop-filter: blur(10px);
+            border-top: 1px solid rgba(255, 200, 100, 0.3);
+        }
+        
+        .slimen-message-box {
+            width: 70%;
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 8px;
+            padding: 12px 16px;
+            margin-bottom: 12px;
+            min-height: 50px;
+            font-size: 14px;
+            line-height: 1.4;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        /* ===== EMOTION ANALYSIS DASHBOARD ===== */
+        .emotion-dashboard {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 300px;
+            background: rgba(20, 20, 30, 0.95);
+            border-radius: 15px;
+            padding: 20px;
+            color: white;
+            font-size: 12px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            z-index: 100;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            display: none;
+        }
+        
+        .emotion-dashboard.show {
+            display: block;
+            animation: slideInRight 0.5s ease;
+        }
+        
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .dashboard-title {
+            font-size: 16px;
+            font-weight: bold;
+            color: #4a6fa5;
+        }
+        
+        .close-dashboard {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: white;
+            font-size: 18px;
+            cursor: pointer;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .current-analysis {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .dominant-emotion {
+            display: inline-block;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        
+        .emotion-bars-section {
+            margin-bottom: 20px;
+        }
+        
+        .section-title {
+            font-size: 14px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #4a6fa5;
+            text-align: center;
+        }
+        
+        .emotion-bar-container {
+            margin-bottom: 20px;
+        }
+        
+        .emotion-bar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        
+        .emotion-label {
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 500;
+        }
+        
+        .emotion-emoji {
+            font-size: 16px;
+        }
+        
+        .emotion-percentage {
+            font-size: 14px;
+            font-weight: bold;
+        }
+        
+        .emotion-bar {
+            height: 12px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 6px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .emotion-fill {
+            height: 100%;
+            border-radius: 6px;
+            transition: width 1s ease;
+            position: relative;
+        }
+        
+        /* Emotion specific colors */
+        .happy-bar { background: linear-gradient(90deg, #4CAF50, #8BC34A); }
+        .anxiety-bar { background: linear-gradient(90deg, #9C27B0, #E91E63); }
+        .angry-bar { background: linear-gradient(90deg, #F44336, #FF5722); }
+        
+        .dominant-happy { background: #4CAF50; }
+        .dominant-anxiety { background: #9C27B0; }
+        .dominant-angry { background: #F44336; }
+        
+        .ai-analysis {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .analysis-title {
+            font-size: 13px;
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: #4a6fa5;
+        }
+        
+        .analysis-text {
+            font-size: 12px;
+            line-height: 1.5;
+            color: #ccc;
+        }
+        
+        .thoughts-summary {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 15px;
+        }
+        
+        .thoughts-title {
+            font-size: 13px;
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: #4a6fa5;
+        }
+        
+        .thoughts-list {
+            font-size: 11px;
+            line-height: 1.5;
+            color: #ddd;
+            list-style-type: none;
+            padding: 0;
+        }
+        
+        .thoughts-list li {
+            margin-bottom: 5px;
+            padding-left: 10px;
+        }
+        
+        .thoughts-list .positive {
+            color: #8BC34A;
+        }
+        
+        .thoughts-list .negative {
+            color: #E91E63;
+        }
+        
+        .thoughts-list .angry {
+            color: #FF5722;
+        }
+        
+        .emotion-status {
+            font-size: 11px;
+            color: #aaa;
+        }
+        
+        .next-button {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 12px 30px;
+            background: linear-gradient(90deg, #4a6fa5, #3a5a8a);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s ease;
+            z-index: 101;
+            display: none;
+        }
+        
+        .next-button.show {
+            display: block;
+        }
+        
+        .next-button:hover {
+            transform: translateX(-50%) scale(1.05);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+        }
+        
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        
+        .ai-loading {
+            color: #aaa;
+            font-style: italic;
+            text-align: center;
+            padding: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="black-screen" id="blackScreen"></div>
+    
+    <div class="game-container" id="gameContainer">
+        <div class="background"></div>
+        
+        <div class="character" id="character"></div>
+        
+        <div class="arrow-scene1" id="arrowScene1"></div>
+        
+        <div class="scene2-background" id="scene2Background">
+            <div class="arrow-scene2" id="arrowScene2"></div>
+            <div class="arrow-scene2-to-scene4" id="arrowScene2ToScene4"></div>
+            <div class="arrow-scene2-to-scene5" id="arrowScene2ToScene5"></div>
+        </div>
+        
+        <div class="scene3-background" id="scene3Background">
+            <div class="beji-character" id="bejiCharacter"></div>
+            <div class="arrow-scene3-back" id="arrowScene3Back"></div>
+        </div>
+        
+        <div class="scene4-background" id="scene4Background">
+            <div class="jannat-character" id="jannatCharacter"></div>
+            <div class="arrow-scene4-back" id="arrowScene4Back"></div>
+        </div>
+        
+        <div class="scene5-background" id="scene5Background">
+            <div class="sbou3i-character" id="sbou3iCharacter"></div>
+            <div class="arrow-scene5-up" id="arrowScene5Up"></div>
+        </div>
+        
+        <div class="scene6-background" id="scene6Background">
+            <div class="slimen-character" id="slimenCharacter"></div>
+        </div>
+        
+        <!-- Emotion Analysis Dashboard -->
+        <div class="emotion-dashboard" id="emotionDashboard">
+            <div class="dashboard-header">
+                <div class="dashboard-title">Emotional Analysis Over Time</div>
+                <button class="close-dashboard" id="closeDashboard">×</button>
+            </div>
+            
+            <div class="current-analysis">
+                <div class="dominant-emotion dominant-happy" id="dominantEmotion">Calculating...</div>
+                <div class="emotion-status" id="aiStatus">Collecting data...</div>
+            </div>
+            
+            <div class="emotion-bars-section">
+                <div class="section-title">Overall Emotion Distribution</div>
+                
+                <div class="emotion-bar-container">
+                    <div class="emotion-bar-header">
+                        <div class="emotion-label">
+                            <span class="emotion-emoji">😊</span>
+                            <span>Happiness</span>
+                        </div>
+                        <div class="emotion-percentage" id="happyPercentage">0%</div>
+                    </div>
+                    <div class="emotion-bar">
+                        <div class="emotion-fill happy-bar" id="happyBar" style="width: 0%"></div>
+                    </div>
+                </div>
+                
+                <div class="emotion-bar-container">
+                    <div class="emotion-bar-header">
+                        <div class="emotion-label">
+                            <span class="emotion-emoji">😰</span>
+                            <span>Anxiety/Sadness</span>
+                        </div>
+                        <div class="emotion-percentage" id="anxietyPercentage">0%</div>
+                    </div>
+                    <div class="emotion-bar">
+                        <div class="emotion-fill anxiety-bar" id="anxietyBar" style="width: 0%"></div>
+                    </div>
+                </div>
+                
+                <div class="emotion-bar-container">
+                    <div class="emotion-bar-header">
+                        <div class="emotion-label">
+                            <span class="emotion-emoji">😡</span>
+                            <span>Anger</span>
+                        </div>
+                        <div class="emotion-percentage" id="angryPercentage">0%</div>
+                    </div>
+                    <div class="emotion-bar">
+                        <div class="emotion-fill angry-bar" id="angryBar" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="ai-analysis">
+                <div class="analysis-title">Final Analysis</div>
+                <div class="analysis-text" id="aiAnalysis">
+                    Based on your conversations with all characters, we've analyzed your emotional patterns.
+                </div>
+            </div>
+        </div>
+        
+        <!-- Next Button -->
+        <button class="next-button" id="nextButton">Next →</button>
+        
+        <!-- Dialogue Boxes (keep all existing ones) -->
+        <div class="dialogue-box" id="dialogueBox">
+            <button class="close-btn" id="closeBtn">×</button>
+            <div class="message-box" id="messageBox">
+                Fouchika is listening...
+            </div>
+            <div class="input-container">
+                <input type="text" id="userInput" placeholder="Talk to Fouchika...">
+                <button id="sendBtn">Send</button>
+            </div>
+        </div>
+        
+        <div class="beji-dialogue-box" id="bejiDialogueBox">
+            <button class="close-btn" id="bejiCloseBtn">×</button>
+            <div class="beji-message-box" id="bejiMessageBox">
+                Beji Matrix is listening...
+            </div>
+            <div class="input-container">
+                <input type="text" id="bejiUserInput" placeholder="Talk to Beji Matrix...">
+                <button id="bejiSendBtn">Send</button>
+            </div>
+        </div>
+        
+        <div class="jannat-dialogue-box" id="jannatDialogueBox">
+            <button class="close-btn" id="jannatCloseBtn">×</button>
+            <div class="jannat-message-box" id="jannatMessageBox">
+                Jannat is listening...
+            </div>
+            <div class="input-container">
+                <input type="text" id="jannatUserInput" placeholder="Talk to Jannat...">
+                <button id="jannatSendBtn">Send</button>
+            </div>
+        </div>
+        
+        <div class="sbou3i-dialogue-box" id="sbou3iDialogueBox">
+            <button class="close-btn" id="sbou3iCloseBtn">×</button>
+            <div class="sbou3i-message-box" id="sbou3iMessageBox">
+                Sbou3i is listening...
+            </div>
+            <div class="input-container">
+                <input type="text" id="sbou3iUserInput" placeholder="Talk to Sbou3i...">
+                <button id="sbou3iSendBtn">Send</button>
+            </div>
+        </div>
+        
+        <div class="slimen-dialogue-box" id="slimenDialogueBox">
+            <button class="close-btn" id="slimenCloseBtn">×</button>
+            <div class="slimen-message-box" id="slimenMessageBox">
+                Dr. Slimen is listening...
+            </div>
+            <div class="input-container">
+                <input type="text" id="slimenUserInput" placeholder="Talk to Dr. Slimen...">
+                <button id="slimenSendBtn">Send</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // === DEEPSEEK AI CONFIGURATION ===
+        const API_KEY = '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';
+        const API_URL = 'https://openrouter.ai/api/v1/chat/completions';
+        
+        // === DOM Elements (keeping all existing ones) ===
+        const blackScreen = document.getElementById('blackScreen');
+        const character = document.getElementById('character');
+        const dialogueBox = document.getElementById('dialogueBox');
+        const closeBtn = document.getElementById('closeBtn');
+        const sendBtn = document.getElementById('sendBtn');
+        const userInput = document.getElementById('userInput');
+        const messageBox = document.getElementById('messageBox');
+        const arrowScene1 = document.getElementById('arrowScene1');
+        const scene2Background = document.getElementById('scene2Background');
+        const scene3Background = document.getElementById('scene3Background');
+        const scene4Background = document.getElementById('scene4Background');
+        const scene5Background = document.getElementById('scene5Background');
+        const scene6Background = document.getElementById('scene6Background');
+        const arrowScene2 = document.getElementById('arrowScene2');
+        const arrowScene3Back = document.getElementById('arrowScene3Back');
+        const arrowScene2ToScene4 = document.getElementById('arrowScene2ToScene4');
+        const arrowScene2ToScene5 = document.getElementById('arrowScene2ToScene5');
+        
+        // Beji Matrix elements
+        const bejiCharacter = document.getElementById('bejiCharacter');
+        const bejiDialogueBox = document.getElementById('bejiDialogueBox');
+        const bejiCloseBtn = document.getElementById('bejiCloseBtn');
+        const bejiSendBtn = document.getElementById('bejiSendBtn');
+        const bejiUserInput = document.getElementById('bejiUserInput');
+        const bejiMessageBox = document.getElementById('bejiMessageBox');
+        
+        // Jannat elements (Scene4)
+        const jannatCharacter = document.getElementById('jannatCharacter');
+        const jannatDialogueBox = document.getElementById('jannatDialogueBox');
+        const jannatCloseBtn = document.getElementById('jannatCloseBtn');
+        const jannatSendBtn = document.getElementById('jannatSendBtn');
+        const jannatUserInput = document.getElementById('jannatUserInput');
+        const jannatMessageBox = document.getElementById('jannatMessageBox');
+        const arrowScene4Back = document.getElementById('arrowScene4Back');
+        
+        // Sbou3i elements (Scene5)
+        const sbou3iCharacter = document.getElementById('sbou3iCharacter');
+        const sbou3iDialogueBox = document.getElementById('sbou3iDialogueBox');
+        const sbou3iCloseBtn = document.getElementById('sbou3iCloseBtn');
+        const sbou3iSendBtn = document.getElementById('sbou3iSendBtn');
+        const sbou3iUserInput = document.getElementById('sbou3iUserInput');
+        const sbou3iMessageBox = document.getElementById('sbou3iMessageBox');
+        const arrowScene5Up = document.getElementById('arrowScene5Up');
+        
+        // Dr. Slimen elements (Scene6)
+        const slimenCharacter = document.getElementById('slimenCharacter');
+        const slimenDialogueBox = document.getElementById('slimenDialogueBox');
+        const slimenCloseBtn = document.getElementById('slimenCloseBtn');
+        const slimenSendBtn = document.getElementById('slimenSendBtn');
+        const slimenUserInput = document.getElementById('slimenUserInput');
+        const slimenMessageBox = document.getElementById('slimenMessageBox');
+        
+        // === NEW: Emotion Analysis Elements ===
+        const emotionDashboard = document.getElementById('emotionDashboard');
+        const closeDashboard = document.getElementById('closeDashboard');
+        const dominantEmotion = document.getElementById('dominantEmotion');
+        const happyBar = document.getElementById('happyBar');
+        const happyPercentage = document.getElementById('happyPercentage');
+        const anxietyBar = document.getElementById('anxietyBar');
+        const anxietyPercentage = document.getElementById('anxietyPercentage');
+        const angryBar = document.getElementById('angryBar');
+        const angryPercentage = document.getElementById('angryPercentage');
+        const aiAnalysis = document.getElementById('aiAnalysis');
+        const aiStatus = document.getElementById('aiStatus');
+        const nextButton = document.getElementById('nextButton');
+        
+               // === GAME STATE (keeping all existing) ===
+        let isTalking = false;
+        let messageCount = 0;
+        const maxMessages = 4; // Changed to 4 messages per character
+        let conversationCompleted = false;
+        
+        // Beji Matrix state
+        let isTalkingToBeji = false;
+        let bejiMessageCount = 0;
+        let bejiConversationCompleted = false;
+        let hasReturnedFromScene3 = false;
+        
+        // Jannat state (Scene4)
+        let isTalkingToJannat = false;
+        let jannatMessageCount = 0;
+        let jannatConversationCompleted = false;
+        
+        // Sbou3i state (Scene5)
+        let isTalkingToSbou3i = false;
+        let sbou3iMessageCount = 0;
+        let sbou3iConversationCompleted = false;
+        
+        // Dr. Slimen state (Scene6)
+        let isTalkingToSlimen = false;
+        let slimenMessageCount = 0;
+        let slimenConversationCompleted = false;
+        
+        // === NEW: Emotion Tracking State ===
+        let allEmotionData = [];
+        let currentCharacter = '';
+        
+        // === CHARACTER AI PROMPTS - UPDATED FOR ENGLISH ONLY ===
+        const characterPrompts = {
+            fouchika: `You are Fouchika from Choufli Hal, the clever apartment guard. You work for Jennet (the stingy fortune teller) and are best friends with Sabouhi (the funny troublemaker).
+
+Speak ONLY in English. Do not use Tunisian dialect or Arabic words.
+You're street-smart, observant, and always analyzing people. Ask questions about neighborhood conflicts, apartment life, and everyday Tunisian situations.
+Keep responses brief (1-2 sentences). This is conversation [MESSAGE_COUNT] of 4.`,
+            
+            beji: `You are Beji Matrix, the electrician who always messes up but has confidence. You hate Jennet (the fortune teller and apartment owner). You're proud of your work even when things go wrong.
+
+Speak ONLY in English. Do not use Tunisian dialect or Arabic words.
+Talk about electrical problems, how you can fix anything (even if you can't), and complain about Jennet.
+Keep responses brief (1-2 sentences). This is conversation [MESSAGE_COUNT] of 4.`,
+            
+            jannat: `You are Jannat El Arafa, the fortune teller and owner of the apartment. You're very stingy and mystical. You always try to convince people to drink coffee with you so you can see their future after they pay you.
+
+Speak ONLY in English. Do not use Tunisian dialect or Arabic words.
+Talk about destiny, money, and try to sell your fortune-telling services.
+Keep responses brief (1-2 sentences). This is conversation [MESSAGE_COUNT] of 4.`,
+            
+            sbou3i: `You are Sbou3i, the secretary in Slimen's office and his younger brother. You're always scared of your older brother Slimen. You have a funny and dumb character. You should ask the person to go meet Mr. Slimen the therapist.
+
+Speak ONLY in English. Do not use Tunisian dialect or Arabic words.
+Talk about office work, how scary your brother is, and be funny/clumsy.
+Keep responses brief (1-2 sentences). This is conversation [MESSAGE_COUNT] of 4.`,
+            
+            slimen: `You are Dr. Slimen L'Abyeth, the psychologist and therapist. You're professional and analytical. You need to ask questions to better understand the person's behavior and mood.
+
+Speak ONLY in English. Do not use Tunisian dialect or Arabic words.
+Ask psychological questions about their feelings, relationships, and coping mechanisms. Keep it professional but warm.
+Keep responses brief (1-2 sentences). This is conversation [MESSAGE_COUNT] of 4.`
+        };
+        
+        // === EMOTION ANALYSIS SYSTEM ===
+        async function analyzeThoughtsWithAI(message) {
+            try {
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${API_KEY}`,
+                        'HTTP-Referer': window.location.href,
+                        'X-Title': 'Emotion Analysis'
+                    },
+                    body: JSON.stringify({
+                        model: 'deepseek/deepseek-chat',
+                        messages: [
+                            { 
+                                role: "system", 
+                                content: `You are a professional therapist. Analyze the emotional content of this message using the tri-emotional model:
+                                
+                                1. Happiness (Positive thoughts): Optimistic, enjoyable, fun, encouraging, hopeful
+                                2. Anxiety/Sadness (Negative thoughts): Anxious, fearful, sad, discouraging, negative
+                                3. Anger (Angry thoughts): Angry, rebellious, aggressive, annoying
+                                
+                                Return your response as JSON object only in this format:
+                                {
+                                  "happiness": number (0-100),
+                                  "anxiety": number (0-100),
+                                  "anger": number (0-100),
+                                  "analysis": "Brief text analysis"
+                                }`
+                            },
+                            {
+                                role: "user",
+                                content: `Analyze this message: "${message}"`
+                            }
+                        ],
+                        temperature: 0.3,
+                        max_tokens: 300
+                    })
+                });
+                
+                if (!response.ok) throw new Error('Analysis failed');
+                
+                const data = await response.json();
+                let aiResponse = data.choices[0].message.content;
+                
+                // Extract JSON
+                let analysisResult;
+                try {
+                    const jsonMatch = aiResponse.match(/\{[\s\S]*\}/);
+                    if (jsonMatch) {
+                        analysisResult = JSON.parse(jsonMatch[0]);
+                    } else {
+                        analysisResult = createDefaultAnalysis(message);
+                    }
+                } catch (error) {
+                    analysisResult = createDefaultAnalysis(message);
+                }
+                
+                // Store emotion data with character context
+                allEmotionData.push({
+                    character: currentCharacter,
+                    message: message,
+                    emotions: analysisResult,
+                    timestamp: Date.now()
+                });
+                
+                return analysisResult;
+                
+            } catch (error) {
+                console.error('AI Analysis Error:', error);
+                return createDefaultAnalysis(message);
+            }
+        }
+        
+        function createDefaultAnalysis(message) {
+            const text = message.toLowerCase();
+            let happiness = 40, anxiety = 40, anger = 20;
+            
+            // Simple keyword detection
+            const happyWords = ['happy', 'good', 'love', 'like', 'great', 'joy', 'fun'];
+            const anxietyWords = ['worried', 'sad', 'afraid', 'nervous', 'anxious', 'stress'];
+            const angryWords = ['angry', 'mad', 'hate', 'annoyed', 'frustrated'];
+            
+            let happyCount = 0, anxietyCount = 0, angryCount = 0;
+            
+            happyWords.forEach(word => { if (text.includes(word)) happyCount++; });
+            anxietyWords.forEach(word => { if (text.includes(word)) anxietyCount++; });
+            angryWords.forEach(word => { if (text.includes(word)) angryCount++; });
+            
+            const total = happyCount + anxietyCount + angryCount;
+            
+            if (total > 0) {
+                happiness = Math.round((happyCount / total) * 100);
+                anxiety = Math.round((anxietyCount / total) * 100);
+                anger = Math.round((angryCount / total) * 100);
+            }
+            
+            return {
+                happiness: happiness,
+                anxiety: anxiety,
+                anger: anger,
+                analysis: "Message analyzed with basic emotion detection."
+            };
+        }
+        
+        // === AI CHARACTER RESPONSE FUNCTIONS ===
+        async function getAIResponse(characterName, message, messageCount) {
+            try {
+                let systemPrompt = characterPrompts[characterName];
+                systemPrompt = systemPrompt.replace('[MESSAGE_COUNT]', messageCount);
+                
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${API_KEY}`,
+                        'HTTP-Referer': window.location.href,
+                        'X-Title': characterName
+                    },
+                    body: JSON.stringify({
+                        model: 'deepseek/deepseek-chat',
+                        messages: [
+                            { 
+                                role: "system", 
+                                content: systemPrompt + `\n\nRemember: Speak ONLY in English.`
+                            },
+                            { role: "user", content: message }
+                        ],
+                        temperature: 0.8,
+                        max_tokens: 150
+                    })
+                });
+                
+                if (!response.ok) throw new Error('AI response failed');
+                
+                const data = await response.json();
+                return data.choices[0].message.content;
+                
+            } catch (error) {
+                console.error('AI Error:', error);
+                return getDefaultResponse(characterName, messageCount);
+            }
+        }
+        
+        function getDefaultResponse(characterName, messageCount) {
+            const responses = {
+                fouchika: [
+                    "Hey there! What brings you to our building?",
+                    "You seem interesting. Tell me more about yourself.",
+                    "I've seen many people come and go here.",
+                    "Well, you seem like you'll fit right in!"
+                ],
+                beji: [
+                    "I'm the best electrician around, believe me!",
+                    "That Jennet always causes problems with her wiring!",
+                    "I can fix anything, even your mood!",
+                    "See? Everything works perfectly now!"
+                ],
+                jannat: [
+                    "Welcome, dear. Would you like some coffee?",
+                    "I can see things in your future... for a small fee.",
+                    "The stars tell me you have important decisions ahead.",
+                    "Come, let me read your fortune properly."
+                ],
+                sbou3i: [
+                    "Oh hello! Don't tell my brother I'm talking to you!",
+                    "You should go see Dr. Slimen, he's the real expert.",
+                    "I'm just the secretary, please don't get me in trouble!",
+                    "My brother will know what to do, I promise!"
+                ],
+                slimen: [
+                    "Hello, I'm Dr. Slimen. How are you feeling today?",
+                    "Tell me about what's been on your mind lately.",
+                    "I'm here to help you understand yourself better.",
+                    "Thank you for sharing. I understand you much better now."
+                ]
+            };
+            
+            const charResponses = responses[characterName] || responses.fouchika;
+            return charResponses[Math.min(messageCount - 1, charResponses.length - 1)];
+        }
+        
+        // === UPDATED GAME FUNCTIONS WITH AI ===
+        window.addEventListener('load', function() {
+            setTimeout(function() {
+                blackScreen.style.transition = 'opacity 2s ease';
+                blackScreen.style.opacity = '0';
+                
+                setTimeout(function() {
+                    blackScreen.style.display = 'none';
+                }, 2000);
+            }, 100);
+        });
+        
+        // Fouchika character click
+        character.addEventListener('click', function(e) {
+            e.stopPropagation();
+            if (!isTalking && !conversationCompleted) {
+                isTalking = true;
+                messageCount = 0;
+                character.classList.add('big');
+                dialogueBox.style.display = 'flex';
+                currentCharacter = 'fouchika';
+                
+                // AI greeting
+                messageBox.textContent = "Hey there! I'm Fouchika. What brings you to our building?";
+                setTimeout(() => userInput.focus(), 100);
+            }
+        });
+        
+        // Close Fouchika conversation
+        function closeConversation() {
+            isTalking = false;
+            character.classList.remove('big');
+            dialogueBox.style.display = 'none';
+            userInput.value = '';
+        }
+        
+        closeBtn.addEventListener('click', closeConversation);
+        
+        // Send message to Fouchika with AI - LIMITED TO 4 MESSAGES
+        async function sendMessage() {
+            const message = userInput.value.trim();
+            if (message && messageCount < maxMessages) {
+                messageCount++;
+                
+                // Show user message
+                messageBox.textContent = `You: ${message}`;
+                userInput.value = '';
+                
+                // Analyze emotion
+                analyzeThoughtsWithAI(message);
+                
+                // Get AI response
+                messageBox.textContent = `You: ${message}\n\nFouchika: Thinking...`;
+                
+                const aiResponse = await getAIResponse('fouchika', message, messageCount);
+                messageBox.textContent = `You: ${message}\n\nFouchika: ${aiResponse}`;
+                
+                userInput.focus();
+                
+                // Check if reached 4 messages
+                if (messageCount >= maxMessages) {
+                    setTimeout(() => {
+                        closeConversation();
+                        conversationCompleted = true;
+                        character.style.opacity = "0.5";
+                        character.style.cursor = "default";
+                        character.style.pointerEvents = "none";
+                        
+                        // Show arrow to scene2
+                        arrowScene1.classList.add('active');
+                    }, 2000);
+                }
+            }
+        }
+        
+        sendBtn.addEventListener('click', sendMessage);
+        userInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+        
+        // === UPDATED BEJI MATRIX FUNCTIONS WITH AI - LIMITED TO 4 MESSAGES ===
+        bejiCharacter.addEventListener('click', function(e) {
+            e.stopPropagation();
+            if (!isTalkingToBeji && !bejiConversationCompleted) {
+                isTalkingToBeji = true;
+                bejiMessageCount = 0;
+                currentCharacter = 'beji';
+                
+                bejiCharacter.classList.add('s21');
+                bejiCharacter.classList.add('big');
+                bejiDialogueBox.style.display = 'flex';
+                
+                // AI greeting
+                bejiMessageBox.textContent = "I'm Beji Matrix, the best electrician! Don't listen to Jennet's lies!";
+                setTimeout(() => bejiUserInput.focus(), 100);
+            }
+        });
+        
+        function closeBejiConversation() {
+            isTalkingToBeji = false;
+            bejiCharacter.classList.remove('big');
+            bejiDialogueBox.style.display = 'none';
+            bejiUserInput.value = '';
+            bejiCharacter.classList.remove('s21');
+        }
+        
+        bejiCloseBtn.addEventListener('click', closeBejiConversation);
+        
+        async function sendBejiMessage() {
+            const message = bejiUserInput.value.trim();
+            if (message && bejiMessageCount < maxMessages) {
+                bejiMessageCount++;
+                
+                bejiMessageBox.textContent = `You: ${message}`;
+                bejiUserInput.value = '';
+                
+                analyzeThoughtsWithAI(message);
+                
+                bejiMessageBox.textContent = `You: ${message}\n\nBeji: Thinking...`;
+                
+                const aiResponse = await getAIResponse('beji', message, bejiMessageCount);
+                bejiMessageBox.textContent = `You: ${message}\n\nBeji: ${aiResponse}`;
+                
+                bejiUserInput.focus();
+                
+                // Check if reached 4 messages
+                if (bejiMessageCount >= maxMessages) {
+                    setTimeout(() => {
+                        closeBejiConversation();
+                        bejiConversationCompleted = true;
+                        bejiCharacter.style.opacity = "0.5";
+                        bejiCharacter.style.cursor = "default";
+                        bejiCharacter.style.pointerEvents = "none";
+                        
+                        arrowScene3Back.classList.add('active');
+                    }, 2000);
+                }
+            }
+        }
+        
+        bejiSendBtn.addEventListener('click', sendBejiMessage);
+        bejiUserInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                sendBejiMessage();
+            }
+        });
+        
+        // === UPDATED JANNAT FUNCTIONS WITH AI - LIMITED TO 4 MESSAGES ===
+        jannatCharacter.addEventListener('click', function(e) {
+            e.stopPropagation();
+            if (!isTalkingToJannat && !jannatConversationCompleted) {
+                isTalkingToJannat = true;
+                jannatMessageCount = 0;
+                currentCharacter = 'jannat';
+                
+                jannatCharacter.classList.add('s32');
+                jannatCharacter.classList.add('big');
+                jannatDialogueBox.style.display = 'flex';
+                
+                jannatMessageBox.textContent = "Welcome, dear. Would you like some coffee? I can see your future... for a small fee.";
+                setTimeout(() => jannatUserInput.focus(), 100);
+            }
+        });
+        
+        function closeJannatConversation() {
+            isTalkingToJannat = false;
+            jannatCharacter.classList.remove('big');
+            jannatDialogueBox.style.display = 'none';
+            jannatUserInput.value = '';
+            jannatCharacter.classList.remove('s32');
+        }
+        
+        jannatCloseBtn.addEventListener('click', closeJannatConversation);
+        
+        async function sendJannatMessage() {
+            const message = jannatUserInput.value.trim();
+            if (message && jannatMessageCount < maxMessages) {
+                jannatMessageCount++;
+                
+                jannatMessageBox.textContent = `You: ${message}`;
+                jannatUserInput.value = '';
+                
+                analyzeThoughtsWithAI(message);
+                
+                jannatMessageBox.textContent = `You: ${message}\n\nJannat: Thinking...`;
+                
+                const aiResponse = await getAIResponse('jannat', message, jannatMessageCount);
+                jannatMessageBox.textContent = `You: ${message}\n\nJannat: ${aiResponse}`;
+                
+                jannatUserInput.focus();
+                
+                // Check if reached 4 messages
+                if (jannatMessageCount >= maxMessages) {
+                    setTimeout(() => {
+                        closeJannatConversation();
+                        jannatConversationCompleted = true;
+                        jannatCharacter.style.opacity = "0.5";
+                        jannatCharacter.style.cursor = "default";
+                        jannatCharacter.style.pointerEvents = "none";
+                        
+                        arrowScene4Back.classList.add('active');
+                    }, 2000);
+                }
+            }
+        }
+        
+        jannatSendBtn.addEventListener('click', sendJannatMessage);
+        jannatUserInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                sendJannatMessage();
+            }
+        });
+        
+        // === UPDATED SBOU3I FUNCTIONS WITH AI - LIMITED TO 4 MESSAGES ===
+        sbou3iCharacter.addEventListener('click', function(e) {
+            e.stopPropagation();
+            if (!isTalkingToSbou3i && !sbou3iConversationCompleted) {
+                isTalkingToSbou3i = true;
+                sbou3iMessageCount = 0;
+                currentCharacter = 'sbou3i';
+                
+                sbou3iCharacter.classList.add('s42');
+                sbou3iCharacter.classList.add('big');
+                sbou3iDialogueBox.style.display = 'flex';
+                
+                sbou3iMessageBox.textContent = "Oh hello! Please don't tell my brother I'm talking to you! You should go see Dr. Slimen!";
+                setTimeout(() => sbou3iUserInput.focus(), 100);
+            }
+        });
+        
+        function closeSbou3iConversation() {
+            isTalkingToSbou3i = false;
+            sbou3iCharacter.classList.remove('big');
+            sbou3iDialogueBox.style.display = 'none';
+            sbou3iUserInput.value = '';
+            sbou3iCharacter.classList.remove('s42');
+        }
+        
+        sbou3iCloseBtn.addEventListener('click', closeSbou3iConversation);
+        
+        async function sendSbou3iMessage() {
+            const message = sbou3iUserInput.value.trim();
+            if (message && sbou3iMessageCount < maxMessages) {
+                sbou3iMessageCount++;
+                
+                sbou3iMessageBox.textContent = `You: ${message}`;
+                sbou3iUserInput.value = '';
+                
+                analyzeThoughtsWithAI(message);
+                
+                sbou3iMessageBox.textContent = `You: ${message}\n\nSbou3i: Thinking...`;
+                
+                const aiResponse = await getAIResponse('sbou3i', message, sbou3iMessageCount);
+                sbou3iMessageBox.textContent = `You: ${message}\n\nSbou3i: ${aiResponse}`;
+                
+                sbou3iUserInput.focus();
+                
+                // Check if reached 4 messages
+                if (sbou3iMessageCount >= maxMessages) {
+                    setTimeout(() => {
+                        closeSbou3iConversation();
+                        sbou3iConversationCompleted = true;
+                        sbou3iCharacter.style.opacity = "0.5";
+                        sbou3iCharacter.style.cursor = "default";
+                        sbou3iCharacter.style.pointerEvents = "none";
+                        
+                        arrowScene5Up.classList.add('active');
+                    }, 2000);
+                }
+            }
+        }
+        
+        sbou3iSendBtn.addEventListener('click', sendSbou3iMessage);
+        sbou3iUserInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                sendSbou3iMessage();
+            }
+        });
+        
+        // === UPDATED DR. SLIMEN FUNCTIONS WITH AI - LIMITED TO 4 MESSAGES ===
+        slimenCharacter.addEventListener('click', function(e) {
+            e.stopPropagation();
+            if (!isTalkingToSlimen && !slimenConversationCompleted) {
+                isTalkingToSlimen = true;
+                slimenMessageCount = 0;
+                currentCharacter = 'slimen';
+                
+                slimenCharacter.classList.add('s52');
+                slimenCharacter.classList.add('big');
+                slimenDialogueBox.style.display = 'flex';
+                
+                slimenMessageBox.textContent = "Hello, I'm Dr. Slimen. How have you been feeling during your visit here?";
+                setTimeout(() => slimenUserInput.focus(), 100);
+            }
+        });
+        
+        function closeSlimenConversation() {
+            isTalkingToSlimen = false;
+            slimenCharacter.classList.remove('big');
+            slimenDialogueBox.style.display = 'none';
+            slimenUserInput.value = '';
+            slimenCharacter.classList.remove('s52');
+        }
+        
+        slimenCloseBtn.addEventListener('click', closeSlimenConversation);
+        
+        async function sendSlimenMessage() {
+            const message = slimenUserInput.value.trim();
+            if (message && slimenMessageCount < maxMessages) {
+                slimenMessageCount++;
+                
+                slimenMessageBox.textContent = `You: ${message}`;
+                slimenUserInput.value = '';
+                
+                analyzeThoughtsWithAI(message);
+                
+                slimenMessageBox.textContent = `You: ${message}\n\nDr. Slimen: Thinking...`;
+                
+                const aiResponse = await getAIResponse('slimen', message, slimenMessageCount);
+                slimenMessageBox.textContent = `You: ${message}\n\nDr. Slimen: ${aiResponse}`;
+                
+                slimenUserInput.focus();
+                
+                // Check if reached 4 messages
+                if (slimenMessageCount >= maxMessages) {
+                    setTimeout(() => {
+                        closeSlimenConversation();
+                        slimenConversationCompleted = true;
+                        slimenCharacter.style.opacity = "0.5";
+                        slimenCharacter.style.cursor = "default";
+                        slimenCharacter.style.pointerEvents = "none";
+                        
+                        // Show emotion dashboard after Dr. Slimen conversation
+                        showFinalEmotionDashboard();
+                    }, 2000);
+                }
+            }
+        }
+        
+        slimenSendBtn.addEventListener('click', sendSlimenMessage);
+        slimenUserInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                sendSlimenMessage();
+            }
+        });
+        
+        function closeBejiConversation() {
+            isTalkingToBeji = false;
+            bejiCharacter.classList.remove('big');
+            bejiDialogueBox.style.display = 'none';
+            bejiUserInput.value = '';
+            bejiCharacter.classList.remove('s21');
+        }
+        
+        bejiCloseBtn.addEventListener('click', closeBejiConversation);
+        
+        async function sendBejiMessage() {
+            const message = bejiUserInput.value.trim();
+            if (message && bejiMessageCount < maxMessages) {
+                bejiMessageCount++;
+                
+                bejiMessageBox.textContent = `You: ${message}`;
+                bejiUserInput.value = '';
+                
+                analyzeThoughtsWithAI(message);
+                
+                bejiMessageBox.textContent = `You: ${message}\n\nBeji: Thinking...`;
+                
+                const aiResponse = await getAIResponse('beji', message, bejiMessageCount);
+                bejiMessageBox.textContent = `You: ${message}\n\nBeji: ${aiResponse}`;
+                
+                bejiUserInput.focus();
+                
+                if (bejiMessageCount >= maxMessages) {
+                    setTimeout(() => {
+                        closeBejiConversation();
+                        bejiConversationCompleted = true;
+                        bejiCharacter.style.opacity = "0.5";
+                        bejiCharacter.style.cursor = "default";
+                        bejiCharacter.style.pointerEvents = "none";
+                        
+                        arrowScene3Back.classList.add('active');
+                    }, 2000);
+                }
+            }
+        }
+        
+        bejiSendBtn.addEventListener('click', sendBejiMessage);
+        bejiUserInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                sendBejiMessage();
+            }
+        });
+        
+        // === UPDATED JANNAT FUNCTIONS WITH AI ===
+        jannatCharacter.addEventListener('click', function(e) {
+            e.stopPropagation();
+            if (!isTalkingToJannat && !jannatConversationCompleted) {
+                isTalkingToJannat = true;
+                jannatMessageCount = 0;
+                currentCharacter = 'jannat';
+                
+                jannatCharacter.classList.add('s32');
+                jannatCharacter.classList.add('big');
+                jannatDialogueBox.style.display = 'flex';
+                
+                jannatMessageBox.textContent = "Welcome, dear. Would you like some coffee? I can see your future... for a small fee.";
+                setTimeout(() => jannatUserInput.focus(), 100);
+            }
+        });
+        
+        function closeJannatConversation() {
+            isTalkingToJannat = false;
+            jannatCharacter.classList.remove('big');
+            jannatDialogueBox.style.display = 'none';
+            jannatUserInput.value = '';
+            jannatCharacter.classList.remove('s32');
+        }
+        
+        jannatCloseBtn.addEventListener('click', closeJannatConversation);
+        
+        async function sendJannatMessage() {
+            const message = jannatUserInput.value.trim();
+            if (message && jannatMessageCount < maxMessages) {
+                jannatMessageCount++;
+                
+                jannatMessageBox.textContent = `You: ${message}`;
+                jannatUserInput.value = '';
+                
+                analyzeThoughtsWithAI(message);
+                
+                jannatMessageBox.textContent = `You: ${message}\n\nJannat: Thinking...`;
+                
+                const aiResponse = await getAIResponse('jannat', message, jannatMessageCount);
+                jannatMessageBox.textContent = `You: ${message}\n\nJannat: ${aiResponse}`;
+                
+                jannatUserInput.focus();
+                
+                if (jannatMessageCount >= maxMessages) {
+                    setTimeout(() => {
+                        closeJannatConversation();
+                        jannatConversationCompleted = true;
+                        jannatCharacter.style.opacity = "0.5";
+                        jannatCharacter.style.cursor = "default";
+                        jannatCharacter.style.pointerEvents = "none";
+                        
+                        arrowScene4Back.classList.add('active');
+                    }, 2000);
+                }
+            }
+        }
+        
+        jannatSendBtn.addEventListener('click', sendJannatMessage);
+        jannatUserInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                sendJannatMessage();
+            }
+        });
+        
+        // === UPDATED SBOU3I FUNCTIONS WITH AI ===
+        sbou3iCharacter.addEventListener('click', function(e) {
+            e.stopPropagation();
+            if (!isTalkingToSbou3i && !sbou3iConversationCompleted) {
+                isTalkingToSbou3i = true;
+                sbou3iMessageCount = 0;
+                currentCharacter = 'sbou3i';
+                
+                sbou3iCharacter.classList.add('s42');
+                sbou3iCharacter.classList.add('big');
+                sbou3iDialogueBox.style.display = 'flex';
+                
+                sbou3iMessageBox.textContent = "Oh hello! Please don't tell my brother I'm talking to you! You should go see Dr. Slimen!";
+                setTimeout(() => sbou3iUserInput.focus(), 100);
+            }
+        });
+        
+        function closeSbou3iConversation() {
+            isTalkingToSbou3i = false;
+            sbou3iCharacter.classList.remove('big');
+            sbou3iDialogueBox.style.display = 'none';
+            sbou3iUserInput.value = '';
+            sbou3iCharacter.classList.remove('s42');
+        }
+        
+        sbou3iCloseBtn.addEventListener('click', closeSbou3iConversation);
+        
+        async function sendSbou3iMessage() {
+            const message = sbou3iUserInput.value.trim();
+            if (message && sbou3iMessageCount < maxMessages) {
+                sbou3iMessageCount++;
+                
+                sbou3iMessageBox.textContent = `You: ${message}`;
+                sbou3iUserInput.value = '';
+                
+                analyzeThoughtsWithAI(message);
+                
+                sbou3iMessageBox.textContent = `You: ${message}\n\nSbou3i: Thinking...`;
+                
+                const aiResponse = await getAIResponse('sbou3i', message, sbou3iMessageCount);
+                sbou3iMessageBox.textContent = `You: ${message}\n\nSbou3i: ${aiResponse}`;
+                
+                sbou3iUserInput.focus();
+                
+                if (sbou3iMessageCount >= maxMessages) {
+                    setTimeout(() => {
+                        closeSbou3iConversation();
+                        sbou3iConversationCompleted = true;
+                        sbou3iCharacter.style.opacity = "0.5";
+                        sbou3iCharacter.style.cursor = "default";
+                        sbou3iCharacter.style.pointerEvents = "none";
+                        
+                        arrowScene5Up.classList.add('active');
+                    }, 2000);
+                }
+            }
+        }
+        
+        sbou3iSendBtn.addEventListener('click', sendSbou3iMessage);
+        sbou3iUserInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                sendSbou3iMessage();
+            }
+        });
+        
+        // === UPDATED DR. SLIMEN FUNCTIONS WITH AI ===
+        slimenCharacter.addEventListener('click', function(e) {
+            e.stopPropagation();
+            if (!isTalkingToSlimen && !slimenConversationCompleted) {
+                isTalkingToSlimen = true;
+                slimenMessageCount = 0;
+                currentCharacter = 'slimen';
+                
+                slimenCharacter.classList.add('s52');
+                slimenCharacter.classList.add('big');
+                slimenDialogueBox.style.display = 'flex';
+                
+                slimenMessageBox.textContent = "Hello, I'm Dr. Slimen. How have you been feeling during your visit here?";
+                setTimeout(() => slimenUserInput.focus(), 100);
+            }
+        });
+        
+        function closeSlimenConversation() {
+            isTalkingToSlimen = false;
+            slimenCharacter.classList.remove('big');
+            slimenDialogueBox.style.display = 'none';
+            slimenUserInput.value = '';
+            slimenCharacter.classList.remove('s52');
+        }
+        
+        slimenCloseBtn.addEventListener('click', closeSlimenConversation);
+        
+        async function sendSlimenMessage() {
+            const message = slimenUserInput.value.trim();
+            if (message && slimenMessageCount < maxMessages) {
+                slimenMessageCount++;
+                
+                slimenMessageBox.textContent = `You: ${message}`;
+                slimenUserInput.value = '';
+                
+                analyzeThoughtsWithAI(message);
+                
+                slimenMessageBox.textContent = `You: ${message}\n\nDr. Slimen: Thinking...`;
+                
+                const aiResponse = await getAIResponse('slimen', message, slimenMessageCount);
+                slimenMessageBox.textContent = `You: ${message}\n\nDr. Slimen: ${aiResponse}`;
+                
+                slimenUserInput.focus();
+                
+                if (slimenMessageCount >= maxMessages) {
+                    setTimeout(() => {
+                        closeSlimenConversation();
+                        slimenConversationCompleted = true;
+                        slimenCharacter.style.opacity = "0.5";
+                        slimenCharacter.style.cursor = "default";
+                        slimenCharacter.style.pointerEvents = "none";
+                        
+                        // Show emotion dashboard after Dr. Slimen conversation
+                        showFinalEmotionDashboard();
+                    }, 2000);
+                }
+            }
+        }
+        
+        slimenSendBtn.addEventListener('click', sendSlimenMessage);
+        slimenUserInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                sendSlimenMessage();
+            }
+        });
+        
+        // === FINAL EMOTION ANALYSIS ===
+        function showFinalEmotionDashboard() {
+            // Calculate average emotions
+            let totalHappiness = 0, totalAnxiety = 0, totalAnger = 0;
+            
+            allEmotionData.forEach(data => {
+                totalHappiness += data.emotions.happiness;
+                totalAnxiety += data.emotions.anxiety;
+                totalAnger += data.emotions.anger;
+            });
+            
+            const count = allEmotionData.length || 1;
+            const avgHappiness = Math.round(totalHappiness / count);
+            const avgAnxiety = Math.round(totalAnxiety / count);
+            const avgAnger = Math.round(totalAnger / count);
+            
+            // Update dashboard
+            happyBar.style.width = `${avgHappiness}%`;
+            happyPercentage.textContent = `${avgHappiness}%`;
+            anxietyBar.style.width = `${avgAnxiety}%`;
+            anxietyPercentage.textContent = `${avgAnxiety}%`;
+            angryBar.style.width = `${avgAnger}%`;
+            angryPercentage.textContent = `${avgAnger}%`;
+            
+            // Determine dominant emotion
+            let dominant = 'happiness';
+            let maxEmotion = avgHappiness;
+            
+            if (avgAnxiety > maxEmotion) {
+                dominant = 'anxiety';
+                maxEmotion = avgAnxiety;
+            }
+            if (avgAnger > maxEmotion) {
+                dominant = 'anger';
+                maxEmotion = avgAnger;
+            }
+            
+            // Update dominant emotion display
+            const emotionData = {
+                happiness: { text: "Mostly Happy 😊", class: "dominant-happy", redirect: "happy.html" },
+                anxiety: { text: "Mostly Anxious/Sad 😰", class: "dominant-anxiety", redirect: "sad.html" },
+                anger: { text: "Mostly Angry 😡", class: "dominant-angry", redirect: "angry.html" }
+            };
+            
+            dominantEmotion.textContent = emotionData[dominant].text;
+            dominantEmotion.className = `dominant-emotion ${emotionData[dominant].class}`;
+            
+            // Set final analysis text
+            const analysisTexts = {
+                happiness: "Your conversations showed mostly positive and happy emotions. You seem content and optimistic.",
+                anxiety: "Your conversations showed signs of anxiety and sadness. You might be dealing with some concerns.",
+                anger: "Your conversations showed frustration and anger. You might be facing some challenges."
+            };
+            
+            aiAnalysis.textContent = analysisTexts[dominant];
+            aiStatus.textContent = "Analysis complete";
+            
+            // Store redirect URL for next button
+            nextButton.dataset.redirect = emotionData[dominant].redirect;
+            
+            // Show dashboard and next button
+            setTimeout(() => {
+                emotionDashboard.classList.add('show');
+                nextButton.classList.add('show');
+            }, 1000);
+        }
+        
+        // Next button click
+        nextButton.addEventListener('click', function() {
+            const redirectUrl = this.dataset.redirect || 'happy.html';
+            window.location.href = redirectUrl;
+        });
+        
+        // Close dashboard
+        closeDashboard.addEventListener('click', () => {
+            emotionDashboard.classList.remove('show');
+        });
+        
+        // === KEEP ALL EXISTING NAVIGATION CODE ===
+        arrowScene1.addEventListener('click', function(e) {
+            e.stopPropagation();
+            scene2Background.classList.add('show');
+            
+            character.style.display = 'none';
+            dialogueBox.style.display = 'none';
+            arrowScene1.classList.remove('active');
+            
+            setTimeout(() => {
+                arrowScene2.classList.add('active');
+            }, 1500);
+        });
+        
+        arrowScene2.addEventListener('click', function(e) {
+            e.stopPropagation();
+            
+            scene2Background.classList.remove('show');
+            arrowScene2.classList.remove('active');
+            
+            scene3Background.classList.add('show');
+            
+            setTimeout(() => {
+                bejiCharacter.classList.add('active');
+            }, 1500);
+        });
+        
+        arrowScene3Back.addEventListener('click', function(e) {
+            e.stopPropagation();
+            
+            scene3Background.classList.remove('show');
+            bejiCharacter.classList.remove('active');
+            arrowScene3Back.classList.remove('active');
+            
+            scene2Background.classList.add('show');
+            
+            hasReturnedFromScene3 = true;
+            
+            setTimeout(() => {
+                arrowScene2.classList.remove('active');
+                arrowScene2ToScene4.classList.add('active');
+            }, 1000);
+        });
+        
+        arrowScene2ToScene4.addEventListener('click', function(e) {
+            e.stopPropagation();
+            
+            scene2Background.classList.remove('show');
+            arrowScene2ToScene4.classList.remove('active');
+            
+            scene4Background.classList.add('show');
+            
+            setTimeout(() => {
+                jannatCharacter.classList.add('active');
+            }, 1500);
+        });
+        
+        arrowScene4Back.addEventListener('click', function(e) {
+            e.stopPropagation();
+            
+            scene4Background.classList.remove('show');
+            jannatCharacter.classList.remove('active');
+            arrowScene4Back.classList.remove('active');
+            
+            scene2Background.classList.add('show');
+            
+            setTimeout(() => {
+                arrowScene2ToScene5.classList.add('active');
+            }, 1000);
+        });
+        
+        arrowScene2ToScene5.addEventListener('click', function(e) {
+            e.stopPropagation();
+            
+            scene2Background.classList.remove('show');
+            arrowScene2ToScene5.classList.remove('active');
+            
+            scene5Background.classList.add('show');
+            
+            setTimeout(() => {
+                sbou3iCharacter.classList.add('active');
+            }, 1500);
+        });
+        
+        arrowScene5Up.addEventListener('click', function(e) {
+            e.stopPropagation();
+            
+            scene5Background.classList.remove('show');
+            sbou3iCharacter.classList.remove('active');
+            arrowScene5Up.classList.remove('active');
+            
+            scene6Background.classList.add('show');
+            
+            setTimeout(() => {
+                slimenCharacter.classList.add('active');
+            }, 1500);
+        });
+        
+        // Set cursors
+        character.style.cursor = 'pointer';
+        bejiCharacter.style.cursor = 'pointer';
+        jannatCharacter.style.cursor = 'pointer';
+        sbou3iCharacter.style.cursor = 'pointer';
+        slimenCharacter.style.cursor = 'pointer';
+    </script>
+</body>
+</html>

@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TEK77 - Interactive Experience</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            overflow: hidden;
+            height: 100vh;
+        }
+        
+        .video-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            overflow: hidden;
+        }
+        
+        #bg-video {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            min-width: 100%;
+            min-height: 100%;
+            transition: filter 1s ease, opacity 2s ease;
+        }
+        
+        .dark-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 2;
+            transition: opacity 1.5s ease;
+        }
+        
+        .main-content {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 3;
+            transition: opacity 1s ease;
+        }
+        
+        .logo-container {
+            text-align: center;
+            margin-bottom: 50px;
+            transition: transform 1s ease, opacity 1s ease;
+        }
+        
+        .logo {
+            font-size: 4.5rem;
+            font-weight: 800;
+            color: #fff;
+            text-shadow: 0 0 15px rgba(255, 77, 77, 0.7);
+            letter-spacing: 3px;
+            margin-bottom: 10px;
+        }
+        
+        .logo-subtitle {
+            font-size: 1.2rem;
+            color: #aaa;
+            letter-spacing: 8px;
+            text-transform: uppercase;
+        }
+        
+        .buttons-container {
+            display: flex;
+            gap: 30px;
+        }
+        
+        .main-btn {
+            padding: 16px 40px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .start-btn {
+            background: linear-gradient(45deg, #ff4d4d, #ff9933);
+            color: white;
+        }
+        
+        .team-btn {
+            background-color: rgba(255, 255, 255, 0.15);
+            color: white;
+            backdrop-filter: blur(5px);
+        }
+        
+        .main-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.4);
+        }
+        
+        .start-btn:hover {
+            background: linear-gradient(45deg, #cc0000, #cc6600);
+        }
+        
+        .team-btn:hover {
+            background-color: rgba(255, 255, 255, 0.25);
+        }
+        
+        /* Team Panel Styles */
+        .team-panel {
+            position: fixed;
+            top: 0;
+            right: -100%;
+            width: 400px;
+            height: 100%;
+            background-color: rgba(25, 15, 15, 0.95);
+            z-index: 4;
+            padding: 30px;
+            overflow-y: auto;
+            transition: right 0.7s ease;
+            box-shadow: -5px 0 25px rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(10px);
+        }
+        
+        .team-panel.active {
+            right: 0;
+        }
+        
+        .team-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .team-title {
+            color: white;
+            font-size: 2.5rem;
+            font-weight: 800;
+            text-align: center;
+            width: 100%;
+            text-shadow: 0 0 10px rgba(255, 77, 77, 0.7);
+        }
+        
+        .team-subtitle {
+            color: #ff9933;
+            font-size: 1.2rem;
+            text-align: center;
+            width: 100%;
+            margin-top: 10px;
+            letter-spacing: 3px;
+        }
+        
+        .close-team {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.8rem;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+            position: absolute;
+            right: 30px;
+            top: 30px;
+        }
+        
+        .close-team:hover {
+            transform: rotate(90deg);
+        }
+        
+        .team-member {
+            display: flex;
+            align-items: center;
+            margin-bottom: 25px;
+            padding: 15px;
+            background-color: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            transition: all 0.3s ease;
+        }
+        
+        .team-member:hover {
+            background-color: rgba(255, 77, 77, 0.1);
+            transform: translateX(5px);
+        }
+        
+        .member-avatar {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #ff4d4d, #ff9933);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.8rem;
+            color: white;
+            margin-right: 20px;
+            flex-shrink: 0;
+            font-weight: bold;
+        }
+        
+        .member-info h3 {
+            color: white;
+            margin-bottom: 5px;
+            font-size: 1.3rem;
+        }
+        
+        .member-info p {
+            color: #ffcc99;
+            font-size: 0.9rem;
+        }
+        
+        /* After start button is clicked */
+        .video-only #bg-video {
+            filter: brightness(1);
+        }
+        
+        .video-only .dark-overlay {
+            opacity: 0;
+        }
+        
+        .video-only .main-content {
+            opacity: 0;
+            pointer-events: none;
+        }
+        
+        /* Video fade-out effect to black */
+        .video-fade-out {
+            opacity: 0 !important;
+        }
+        
+        /* Black fade overlay */
+        .black-fade-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #000;
+            z-index: 10;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 2s ease;
+        }
+        
+        .black-fade-overlay.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+        
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .team-panel {
+                width: 100%;
+            }
+            
+            .logo {
+                font-size: 3.5rem;
+            }
+            
+            .team-title {
+                font-size: 2rem;
+            }
+            
+            .buttons-container {
+                flex-direction: column;
+                gap: 20px;
+            }
+            
+            .main-btn {
+                padding: 14px 30px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .logo {
+                font-size: 2.8rem;
+            }
+            
+            .logo-subtitle {
+                font-size: 1rem;
+                letter-spacing: 5px;
+            }
+            
+            .member-avatar {
+                width: 60px;
+                height: 60px;
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Video Background -->
+    <div class="video-container">
+        <video id="bg-video" autoplay muted playsinline>
+            <source src="part2.mp4" type="video/mp4">
+            Your browser does not support the video tag.
+        </video>
+        <div class="dark-overlay"></div>
+    </div>
+    
+    <!-- Black fade overlay for transition -->
+    <div class="black-fade-overlay" id="blackFadeOverlay"></div>
+    
+    <!-- Main Content with Logo and Buttons -->
+    <div class="main-content" id="mainContent">
+        <div class="logo-container">
+            <h1 class="logo">MENTAL 7AL</h1>
+            <p class="logo-subtitle">Interactive Experience</p>
+        </div>
+        
+        <div class="buttons-container">
+            <button class="main-btn start-btn" id="startBtn">
+                <i class="fas fa-play-circle"></i> Start Experience
+            </button>
+            <button class="main-btn team-btn" id="teamBtn">
+                <i class="fas fa-users"></i> TEK77 Team
+            </button>
+        </div>
+    </div>
+    
+    <!-- Team Panel -->
+    <div class="team-panel" id="teamPanel">
+        <div class="team-header">
+            <div style="width: 100%; text-align: center;">
+                <h2 class="team-title">TEK77</h2>
+                <div class="team-subtitle">Development Team</div>
+            </div>
+            <button class="close-team" id="closeTeam">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        
+        <div class="team-members">
+            <div class="team-member">
+                <div class="member-avatar">T</div>
+                <div class="member-info">
+                    <h3>Tbini Nadhir</h3>
+                    <p>Full-Stack Developer & Prompt Engineer</p>
+                </div>
+            </div>
+            
+            <div class="team-member">
+                <div class="member-avatar">E</div>
+                <div class="member-info">
+                    <h3>Ezzin Bayrem</h3>
+                    <p>Team Leader & Backend Developer</p>
+                </div>
+            </div>
+            
+            <div class="team-member">
+                <div class="member-avatar">K</div>
+                <div class="member-info">
+                    <h3>Khazri Mohamed</h3>
+                    <p>Design & Quality Assurance</p>
+                </div>
+            </div>
+            
+            <div class="team-member">
+                <div class="member-avatar">7</div>
+                <div class="member-info">
+                    <h3>Hajabdallah Baha Eddine</h3>
+                    <p>Frontend Developer & Prompt Engineer</p>
+                </div>
+            </div>
+            
+            <div class="team-member">
+                <div class="member-avatar">7</div>
+                <div class="member-info">
+                    <h3>Achiche Mohamed</h3>
+                    <p>Backend Developer & Database Architect</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Get DOM elements
+        const startBtn = document.getElementById('startBtn');
+        const teamBtn = document.getElementById('teamBtn');
+        const closeTeam = document.getElementById('closeTeam');
+        const teamPanel = document.getElementById('teamPanel');
+        const bgVideo = document.getElementById('bg-video');
+        const darkOverlay = document.querySelector('.dark-overlay');
+        const mainContent = document.getElementById('mainContent');
+        const blackFadeOverlay = document.getElementById('blackFadeOverlay');
+        const body = document.body;
+        
+        // Video URLs - CHANGE THESE TO YOUR VIDEOS
+        const firstVideoUrl = "part1.mp4"; // Initial video (NO LOOP)
+        const secondVideoUrl = "part2.mp4"; // Video after start button
+        
+        // Music URL - CHANGE THIS TO YOUR MUSIC FILE
+        const musicUrl = "music3.mp3"; // Replace with your music file
+        
+        // Next page URL - CHANGE THIS TO YOUR NEXT PAGE
+        const nextPageUrl = "page2.html";
+        
+        // Variables to track state
+        let isVideoTransitioning = false;
+        
+        // Create audio element for background music (no visible controls)
+        const backgroundMusic = new Audio(musicUrl);
+        backgroundMusic.loop = true;
+        backgroundMusic.volume = 0.5; // Default volume
+        
+        // Ensure videos have no sound
+        bgVideo.muted = true;
+        bgVideo.setAttribute('muted', '');
+        
+        // Initialize first video
+        function initializeFirstVideo() {
+            bgVideo.src = firstVideoUrl;
+            bgVideo.load();
+            bgVideo.muted = true;
+            
+            // Remove any existing event listeners first
+            bgVideo.onended = null;
+            
+            // Set up end listener for first video
+            bgVideo.onended = function() {
+                if (!isVideoTransitioning) {
+                    // Restart the first video if it ends naturally
+                    bgVideo.currentTime = 0;
+                    bgVideo.play();
+                }
+            };
+            
+            // Start playing
+            bgVideo.play().catch(e => {
+                console.log("First video play error:", e);
+            });
+        }
+        
+        // Initialize the page
+        initializeFirstVideo();
+        
+        // Start playing background music automatically
+        function startBackgroundMusic() {
+            backgroundMusic.play().catch(e => {
+                    console.log("Music autoplay blocked:", e);
+                    // If autoplay is blocked, we'll start music on first user interaction
+                    document.body.addEventListener('click', startMusicOnInteraction, { once: true });
+                });
+            }
+            
+            // Start music on first user interaction if autoplay was blocked
+            function startMusicOnInteraction() {
+            backgroundMusic.play().catch(e => {
+                console.log("Music play error after interaction:", e);
+            });
+        }
+        
+        // Start background music
+        startBackgroundMusic();
+        
+        // Team button click - show team panel
+        teamBtn.addEventListener('click', () => {
+            teamPanel.classList.add('active');
+        });
+        
+        // Close team panel
+        closeTeam.addEventListener('click', () => {
+            teamPanel.classList.remove('active');
+        });
+        
+        // Start button click - switch to second video and remove UI
+        startBtn.addEventListener('click', () => {
+            // Disable buttons during transition
+            startBtn.disabled = true;
+            teamBtn.disabled = true;
+            
+            // Set transition flag
+            isVideoTransitioning = true;
+            
+            // Add video-only class to body to trigger CSS transitions
+            body.classList.add('video-only');
+            
+            // Remove dark overlay and UI elements
+            setTimeout(() => {
+                // Change to second video
+                bgVideo.src = secondVideoUrl;
+                bgVideo.load();
+                bgVideo.muted = true;
+                
+                // Remove any existing event listeners
+                bgVideo.onended = null;
+                
+                // Set up new end listener for second video
+                bgVideo.onended = function() {
+                    // Fade out music
+                    fadeOutMusic();
+                    
+                    // Show black fade overlay
+                    blackFadeOverlay.classList.add('active');
+                    
+                    // Redirect to next page after fade to black
+                    setTimeout(() => {
+                        window.location.href = nextPageUrl;
+                    }, 2000); // Match CSS transition duration
+                };
+                
+                // Brighten the video
+                bgVideo.style.filter = "brightness(1.2) saturate(1.1)";
+                
+                // Start playing the second video
+                bgVideo.play().catch(e => {
+                    console.log("Second video play error:", e);
+                });
+                
+            }, 1000);
+            
+            // After transition, remove the main content from DOM
+            setTimeout(() => {
+                mainContent.style.display = 'none';
+            }, 1500);
+        });
+        
+        // Function to fade out music smoothly
+        function fadeOutMusic() {
+            if (!backgroundMusic.paused) {
+                const fadeInterval = setInterval(() => {
+                    if (backgroundMusic.volume > 0.01) {
+                        backgroundMusic.volume -= 0.05;
+                    } else {
+                        backgroundMusic.pause();
+                        backgroundMusic.volume = 0;
+                        clearInterval(fadeInterval);
+                    }
+                }, 100);
+            }
+        }
+        
+        // Close team panel when clicking outside of it
+        document.addEventListener('click', (event) => {
+            if (teamPanel.classList.contains('active') && 
+                !teamPanel.contains(event.target) && 
+                event.target !== teamBtn) {
+                teamPanel.classList.remove('active');
+            }
+        });
+        
+        // Optional: Add keyboard support
+        document.addEventListener('keydown', (event) => {
+            // Escape key closes team panel
+            if (event.key === 'Escape' && teamPanel.classList.contains('active')) {
+                teamPanel.classList.remove('active');
+            }
+            
+            // Space key triggers start (when not in team panel)
+            if (event.key === ' ' && !teamPanel.classList.contains('active')) {
+                event.preventDefault();
+                startBtn.click();
+            }
+        });
+    </script>
+</body>
+</html>

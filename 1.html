@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fouchika</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            overflow: hidden;
+            height: 100vh;
+        }
+        
+        .game-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+        
+        .background {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('scene1.jpeg');
+            background-size: cover;
+            background-position: center;
+        }
+        
+        .character {
+            position: absolute;
+            bottom: 10%;
+            right: 10%;
+            width: 650px;
+            height: 800px;
+            background-image: url('s1.png');
+            background-size: contain;
+            background-position: center bottom;
+            background-repeat: no-repeat;
+            cursor: pointer;
+            transition: transform 0.3s;
+            z-index: 2;
+        }
+        
+        .character.big {
+            width: 850px;
+            height: 1000px;
+            right: 8%;
+            bottom: 8%;
+        }
+        
+        .dialogue-box {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 25%;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 3;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .input-container {
+            width: 80%;
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .input-container input {
+            flex-grow: 1;
+            padding: 10px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+            background-color: rgba(255, 255, 255, 0.9);
+        }
+        
+        .input-container button {
+            padding: 10px 20px;
+            border-radius: 5px;
+            border: none;
+            background-color: #4a6fa5;
+            color: white;
+            cursor: pointer;
+        }
+        
+        .message-box {
+            width: 80%;
+            background-color: rgba(255, 255, 255, 0.9);
+            border-radius: 5px;
+            padding: 15px;
+            margin-bottom: 15px;
+            min-height: 60px;
+        }
+        
+        .close-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="background"></div>
+        
+        <div class="character" id="character"></div>
+        
+        <div class="dialogue-box" id="dialogueBox">
+            <button class="close-btn" id="closeBtn">×</button>
+            <div class="message-box" id="messageBox">
+                Fouchika is listening...
+            </div>
+            <div class="input-container">
+                <input type="text" id="userInput" placeholder="Talk to Fouchika...">
+                <button id="sendBtn">Send</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const character = document.getElementById('character');
+        const dialogueBox = document.getElementById('dialogueBox');
+        const closeBtn = document.getElementById('closeBtn');
+        const sendBtn = document.getElementById('sendBtn');
+        const userInput = document.getElementById('userInput');
+        const messageBox = document.getElementById('messageBox');
+        
+        let isTalking = false;
+        
+        // Click character to start conversation
+        character.addEventListener('click', function() {
+            if (!isTalking) {
+                isTalking = true;
+                character.classList.add('big');
+                dialogueBox.style.display = 'flex';
+                userInput.focus();
+            }
+        });
+        
+        // Close conversation
+        closeBtn.addEventListener('click', function() {
+            isTalking = false;
+            character.classList.remove('big');
+            dialogueBox.style.display = 'none';
+            userInput.value = '';
+            messageBox.textContent = 'Fouchika is listening...';
+        });
+        
+        // Send message
+        sendBtn.addEventListener('click', sendMessage);
+        userInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+        
+        function sendMessage() {
+            const message = userInput.value.trim();
+            if (message) {
+                messageBox.textContent = `You: "${message}"`;
+                userInput.value = '';
+                userInput.focus();
+            }
+        }
+    </script>
+</body>
+</html>

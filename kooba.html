@@ -1,0 +1,1115 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>فوشيكا - شوفلي حال</title>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            overflow: hidden;
+            height: 100vh;
+            background-color: black;
+            direction: rtl;
+        }
+        
+        .black-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: black;
+            z-index: 999;
+        }
+        
+        .game-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+        
+        .background {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('scene1.jpeg');
+            background-size: cover;
+            background-position: center;
+        }
+        
+        .character {
+            position: absolute;
+            right: 10%;
+            width: 650px;
+            height: 800px;
+            background-image: url('s1.png');
+            background-size: contain;
+            background-position: center bottom;
+            background-repeat: no-repeat;
+            cursor: pointer;
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 2;
+        }
+        
+        .character.big {
+            width: 850px;
+            height: 1000px;
+            right: 8%;
+            bottom: 8%;
+            transform: scale(1.05);
+        }
+        
+        .dialogue-box {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 20%;
+            background-color: rgba(20, 20, 30, 0.85);
+            z-index: 3;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+            backdrop-filter: blur(10px);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .input-container {
+            width: 70%;
+            display: flex;
+            gap: 12px;
+            margin-top: 10px;
+        }
+        
+        .input-container input {
+            flex-grow: 1;
+            padding: 12px 16px;
+            border-radius: 8px;
+            border: none;
+            background-color: rgba(255, 255, 255, 0.95);
+            font-size: 14px;
+            outline: none;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            text-align: right;
+            direction: rtl;
+        }
+        
+        .input-container button {
+            padding: 12px 24px;
+            border-radius: 8px;
+            border: none;
+            background-color: #4a6fa5;
+            color: white;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: background-color 0.2s;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+        }
+        
+        .input-container button:disabled {
+            background-color: #6a7fa5;
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+        
+        .input-container button:hover:not(:disabled) {
+            background-color: #3a5a8a;
+        }
+        
+        .message-box {
+            width: 70%;
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 8px;
+            padding: 12px 16px;
+            margin-bottom: 12px;
+            min-height: 50px;
+            font-size: 14px;
+            line-height: 1.6;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            text-align: right;
+            direction: rtl;
+        }
+        
+        .message-box .thinking {
+            color: #666;
+            font-style: italic;
+        }
+        
+        .close-btn {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.2s;
+        }
+        
+        .close-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        
+        .teleport-arrow {
+            position: absolute;
+            left: 277px;
+            top: 184px;
+            width: 174px;
+            height: 88px;
+            cursor: pointer;
+            z-index: 4;
+            display: none;
+            pointer-events: none;
+        }
+        
+        .teleport-arrow.active {
+            display: block;
+            pointer-events: auto;
+        }
+        
+        .teleport-arrow::before {
+            content: "→";
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 60px;
+            color: rgba(255, 255, 255, 0.8);
+            text-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
+            animation: arrowGlow 2s infinite alternate;
+        }
+        
+        .teleport-arrow:hover::before {
+            color: rgba(255, 255, 255, 1);
+            transform: translate(-50%, -50%) scale(1.2);
+        }
+        
+        @keyframes arrowGlow {
+            0% {
+                text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+                opacity: 0.8;
+            }
+            100% {
+                text-shadow: 0 0 30px rgba(255, 255, 255, 0.9);
+                opacity: 1;
+            }
+        }
+        
+        .scene2-background {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('scene2.jpeg');
+            background-size: cover;
+            background-position: center;
+            opacity: 0;
+            z-index: 5;
+            transition: opacity 1s ease;
+            pointer-events: none;
+        }
+        
+        .scene2-background.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        
+        /* Money animation */
+        .money-float {
+            position: absolute;
+            color: gold;
+            font-size: 24px;
+            font-weight: bold;
+            animation: floatMoney 2s linear forwards;
+            z-index: 10;
+            pointer-events: none;
+        }
+        
+        @keyframes floatMoney {
+            0% {
+                transform: translateY(0) scale(1);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100px) scale(1.5);
+                opacity: 0;
+            }
+        }
+        
+        /* Simplified AI Mood Dashboard */
+        .mood-dashboard {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            width: 280px;
+            background: rgba(20, 20, 30, 0.95);
+            border-radius: 15px;
+            padding: 20px;
+            color: white;
+            font-size: 12px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            z-index: 100;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            display: none;
+        }
+        
+        .mood-dashboard.show {
+            display: block;
+            animation: slideInLeft 0.5s ease;
+        }
+        
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .dashboard-title {
+            font-size: 16px;
+            font-weight: bold;
+            color: #4a6fa5;
+        }
+        
+        .close-dashboard {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: white;
+            font-size: 18px;
+            cursor: pointer;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .current-analysis {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .dominant-emotion {
+            display: inline-block;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        
+        .emotion-bars-section {
+            margin-bottom: 20px;
+        }
+        
+        .section-title {
+            font-size: 14px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #4a6fa5;
+            text-align: center;
+        }
+        
+        .emotion-bar-container {
+            margin-bottom: 20px;
+        }
+        
+        .emotion-bar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        
+        .emotion-label {
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 500;
+        }
+        
+        .emotion-emoji {
+            font-size: 16px;
+        }
+        
+        .emotion-percentage {
+            font-size: 14px;
+            font-weight: bold;
+        }
+        
+        .emotion-bar {
+            height: 12px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 6px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .emotion-fill {
+            height: 100%;
+            border-radius: 6px;
+            transition: width 1s ease;
+            position: relative;
+        }
+        
+        /* Emotion specific colors */
+        .happy-bar { background: linear-gradient(90deg, #4CAF50, #8BC34A); }
+        .anxiety-bar { background: linear-gradient(90deg, #9C27B0, #E91E63); }
+        .angry-bar { background: linear-gradient(90deg, #F44336, #FF5722); }
+        
+        .dominant-happy { background: #4CAF50; }
+        .dominant-anxiety { background: #9C27B0; }
+        .dominant-angry { background: #F44336; }
+        
+        .ai-analysis {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .analysis-title {
+            font-size: 13px;
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: #4a6fa5;
+        }
+        
+        .analysis-text {
+            font-size: 12px;
+            line-height: 1.5;
+            color: #ccc;
+            text-align: right;
+        }
+        
+        .thoughts-summary {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 15px;
+        }
+        
+        .thoughts-title {
+            font-size: 13px;
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: #4a6fa5;
+        }
+        
+        .thoughts-list {
+            font-size: 11px;
+            line-height: 1.5;
+            color: #ddd;
+        }
+        
+        .thoughts-list li {
+            margin-bottom: 5px;
+            padding-right: 10px;
+        }
+        
+        .thoughts-list .positive {
+            color: #8BC34A;
+        }
+        
+        .thoughts-list .negative {
+            color: #E91E63;
+        }
+        
+        .thoughts-list .angry {
+            color: #FF5722;
+        }
+        
+        .dashboard-toggle {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(20, 20, 30, 0.9);
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            z-index: 99;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+        }
+        
+        .dashboard-toggle:hover {
+            background: rgba(20, 20, 30, 1);
+            transform: translateY(-2px);
+        }
+        
+        @keyframes slideInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        
+        .ai-loading {
+            color: #aaa;
+            font-style: italic;
+            text-align: center;
+            padding: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="black-screen" id="blackScreen"></div>
+    
+    <div class="game-container" id="gameContainer">
+        <div class="background"></div>
+        
+        <div class="character" id="character"></div>
+        
+        <div class="teleport-arrow" id="teleportArrow"></div>
+        
+        <div class="scene2-background" id="scene2Background"></div>
+        
+        <button class="dashboard-toggle" id="dashboardToggle">
+            <span>🧠 تحليل الأفكار</span>
+        </button>
+        
+        <div class="mood-dashboard" id="moodDashboard">
+            <div class="dashboard-header">
+                <div class="dashboard-title">تحليل الأفكار العاطفية</div>
+                <button class="close-dashboard" id="closeDashboard">×</button>
+            </div>
+            
+            <div class="current-analysis">
+                <div class="dominant-emotion dominant-happy" id="dominantEmotion">غير محدد</div>
+                <div style="font-size: 11px; color: #aaa;" id="aiStatus">في انتظار تحليل الذكاء الاصطناعي</div>
+            </div>
+            
+            <div class="emotion-bars-section">
+                <div class="section-title">تحليل المشاعر الثلاثية</div>
+                
+                <div class="emotion-bar-container">
+                    <div class="emotion-bar-header">
+                        <div class="emotion-label">
+                            <span class="emotion-emoji">😊</span>
+                            <span>السعادة (أفكار إيجابية)</span>
+                        </div>
+                        <div class="emotion-percentage" id="happyPercentage">0%</div>
+                    </div>
+                    <div class="emotion-bar">
+                        <div class="emotion-fill happy-bar" id="happyBar" style="width: 0%"></div>
+                    </div>
+                </div>
+                
+                <div class="emotion-bar-container">
+                    <div class="emotion-bar-header">
+                        <div class="emotion-label">
+                            <span class="emotion-emoji">😰</span>
+                            <span>القلق (أفكار سلبية)</span>
+                        </div>
+                        <div class="emotion-percentage" id="anxietyPercentage">0%</div>
+                    </div>
+                    <div class="emotion-bar">
+                        <div class="emotion-fill anxiety-bar" id="anxietyBar" style="width: 0%"></div>
+                    </div>
+                </div>
+                
+                <div class="emotion-bar-container">
+                    <div class="emotion-bar-header">
+                        <div class="emotion-label">
+                            <span class="emotion-emoji">😡</span>
+                            <span>الغضب (أفكار غاضبة)</span>
+                        </div>
+                        <div class="emotion-percentage" id="angryPercentage">0%</div>
+                    </div>
+                    <div class="emotion-bar">
+                        <div class="emotion-fill angry-bar" id="angryBar" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="ai-analysis">
+                <div class="analysis-title">تحليل المعالج النفسي (AI)</div>
+                <div class="analysis-text" id="aiAnalysis">
+                    سيظهر هنا تحليل الذكاء الاصطناعي لأفكارك وعواطفك. سيقوم AI بتصنيف أفكارك إلى:
+                    1. أفكار إيجابية ← السعادة
+                    2. أفكار سلبية ← القلق
+                    3. أفكار غاضبة ← الغضب
+                </div>
+            </div>
+            
+            <div class="thoughts-summary">
+                <div class="thoughts-title">توزيع الأفكار المكتشفة</div>
+                <ul class="thoughts-list" id="thoughtsList">
+                    <li>أفكار إيجابية: <span class="positive">0</span></li>
+                    <li>أفكار سلبية: <span class="negative">0</span></li>
+                    <li>أفكار غاضبة: <span class="angry">0</span></li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="dialogue-box" id="dialogueBox">
+            <button class="close-btn" id="closeBtn">×</button>
+            <div class="message-box" id="messageBox">
+                ياه ياه! وينك كنت؟ تعال شوفني! أنا فوشيكا من "شوفلي حال"، تعرفني أنا!
+            </div>
+            <div class="input-container">
+                <input type="text" id="userInput" placeholder="اكتب رسالتك هنا بالعربية...">
+                <button id="sendBtn">إرسال</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // === DEEPSEEK AI CONFIGURATION ===
+        const API_KEY = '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';
+        const API_URL = 'https://openrouter.ai/api/v1/chat/completions';
+        
+        // === GAME ELEMENTS ===
+        const blackScreen = document.getElementById('blackScreen');
+        const gameContainer = document.getElementById('gameContainer');
+        const character = document.getElementById('character');
+        const dialogueBox = document.getElementById('dialogueBox');
+        const closeBtn = document.getElementById('closeBtn');
+        const sendBtn = document.getElementById('sendBtn');
+        const userInput = document.getElementById('userInput');
+        const messageBox = document.getElementById('messageBox');
+        const teleportArrow = document.getElementById('teleportArrow');
+        const scene2Background = document.getElementById('scene2Background');
+        const dashboardToggle = document.getElementById('dashboardToggle');
+        const moodDashboard = document.getElementById('moodDashboard');
+        const closeDashboard = document.getElementById('closeDashboard');
+        
+        // Dashboard elements
+        const dominantEmotion = document.getElementById('dominantEmotion');
+        const happyBar = document.getElementById('happyBar');
+        const happyPercentage = document.getElementById('happyPercentage');
+        const anxietyBar = document.getElementById('anxietyBar');
+        const anxietyPercentage = document.getElementById('anxietyPercentage');
+        const angryBar = document.getElementById('angryBar');
+        const angryPercentage = document.getElementById('angryPercentage');
+        const aiAnalysis = document.getElementById('aiAnalysis');
+        const aiStatus = document.getElementById('aiStatus');
+        const thoughtsList = document.getElementById('thoughtsList');
+        
+        // === GAME STATE ===
+        let isTalking = false;
+        let moneyMentioned = false;
+        let dealCompleted = false;
+        let chatHistory = [];
+        let aiAnalysisHistory = [];
+        
+        // Emotion tracking
+        let emotionStats = {
+            positiveThoughts: 0,
+            negativeThoughts: 0,
+            angryThoughts: 0,
+            totalMessages: 0,
+            emotionPercentages: {
+                happiness: 0,
+                anxiety: 0,
+                anger: 0
+            }
+        };
+        
+        // === AI EMOTION ANALYSIS ===
+        async function analyzeThoughtsWithAI(message) {
+            try {
+                aiStatus.textContent = "🔄 الذكاء الاصطناعي يحلل أفكارك...";
+                aiAnalysis.innerHTML = '<div class="ai-loading">جاري التحليل النفسي لأفكارك...</div>';
+                
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${API_KEY}`,
+                        'HTTP-Referer': window.location.href,
+                        'X-Title': 'Fouchika - AI Therapist'
+                    },
+                    body: JSON.stringify({
+                        model: 'deepseek/deepseek-chat',
+                        messages: [
+                            { 
+                                role: "system", 
+                                content: `أنت معالج نفسي محترف. مهمتك تحليل رسالة المريض وتقييم عواطفه باستخدام نموذج الثلاثي العاطفي:
+                                
+                                1. السعادة (أفكار إيجابية): كل الأفكار المتفائلة، الممتعة، المرحة، المشجعة، المتفائلة
+                                2. القلق (أفكار سلبية): كل الأفكار القلقة، المخيفة، الحزينة، المثبطة، المثبطة للهمم، اليائسة، السلبية
+                                3. الغضب (أفكار غاضبة): كل الأفكار الغاضبة، المتمردة، العدوانية، المزعجة، المستفزة
+                                
+                                أدرس الرسالة بعناية وحلل:
+                                1. ما هي نسبة السعادة في الرسالة (0-100)
+                                2. ما هي نسبة القلق في الرسالة (0-100) 
+                                3. ما هي نسبة الغضب في الرسالة (0-100)
+                                
+                                يجب أن يكون مجموع النسب 100%.
+                                
+                                أعد ردك ككائن JSON فقط بهذا الشكل:
+                                {
+                                  "happiness": عدد,
+                                  "anxiety": عدد,
+                                  "anger": عدد,
+                                  "analysis": "تحليل نصي بالعربية يشرح الأفكار المكتشفة",
+                                  "positive_thoughts": عدد الأفكار الإيجابية,
+                                  "negative_thoughts": عدد الأفكار السلبية,
+                                  "angry_thoughts": عدد الأفكار الغاضبة
+                                }`
+                            },
+                            {
+                                role: "user",
+                                content: `رسالة المريض: "${message}"
+                                
+                                قم بتحليل العواطف في هذه الرسالة باستخدام نموذج الثلاثي العاطفي.`
+                            }
+                        ],
+                        temperature: 0.3,
+                        max_tokens: 500
+                    })
+                });
+                
+                if (!response.ok) {
+                    throw new Error('فشل في تحليل الأفكار');
+                }
+                
+                const data = await response.json();
+                let aiResponse = data.choices[0].message.content;
+                
+                // Extract JSON from response
+                let analysisResult;
+                try {
+                    // Try to find JSON in the response
+                    const jsonMatch = aiResponse.match(/\{[\s\S]*\}/);
+                    if (jsonMatch) {
+                        analysisResult = JSON.parse(jsonMatch[0]);
+                    } else {
+                        // If no JSON found, create default result
+                        analysisResult = createDefaultAnalysis(message);
+                    }
+                } catch (error) {
+                    console.error('Error parsing AI response:', error);
+                    analysisResult = createDefaultAnalysis(message);
+                }
+                
+                // Validate percentages sum to ~100
+                const total = analysisResult.happiness + analysisResult.anxiety + analysisResult.anger;
+                if (Math.abs(total - 100) > 10) {
+                    // Normalize percentages
+                    analysisResult.happiness = Math.round((analysisResult.happiness / total) * 100);
+                    analysisResult.anxiety = Math.round((analysisResult.anxiety / total) * 100);
+                    analysisResult.anger = Math.round((analysisResult.anger / total) * 100);
+                }
+                
+                // Update emotion stats
+                updateEmotionStats(analysisResult);
+                
+                // Update dashboard with AI analysis
+                updateEmotionDashboard(analysisResult);
+                
+                aiStatus.textContent = "✅ تم التحليل بنجاح";
+                
+                return analysisResult;
+                
+            } catch (error) {
+                console.error('AI Analysis Error:', error);
+                aiStatus.textContent = "❌ خطأ في التحليل";
+                const defaultResult = createDefaultAnalysis(message);
+                updateEmotionDashboard(defaultResult);
+                return defaultResult;
+            }
+        }
+        
+        function createDefaultAnalysis(message) {
+            // Simple word-based analysis as fallback
+            const text = message.toLowerCase();
+            let happiness = 0, anxiety = 0, anger = 0;
+            
+            // Simple keyword detection
+            const happyWords = ['سعيد', 'فرحان', 'مبسوط', 'حلو', 'جميل', 'رائع', 'ممتاز'];
+            const anxietyWords = ['قلق', 'خائف', 'متوتر', 'حزين', 'مكتئب', 'خوف', 'تخوف'];
+            const angryWords = ['غاضب', 'غضب', 'زعلان', 'عصب', 'مقرف', 'منرفز'];
+            
+            let happyCount = 0, anxietyCount = 0, angryCount = 0;
+            
+            happyWords.forEach(word => { if (text.includes(word)) happyCount++; });
+            anxietyWords.forEach(word => { if (text.includes(word)) anxietyCount++; });
+            angryWords.forEach(word => { if (text.includes(word)) angryCount++; });
+            
+            const total = happyCount + anxietyCount + angryCount;
+            
+            if (total > 0) {
+                happiness = Math.round((happyCount / total) * 100);
+                anxiety = Math.round((anxietyCount / total) * 100);
+                anger = Math.round((angryCount / total) * 100);
+            } else {
+                // Default neutral if no keywords found
+                happiness = 40;
+                anxiety = 40;
+                anger = 20;
+            }
+            
+            return {
+                happiness: happiness,
+                anxiety: anxiety,
+                anger: anger,
+                analysis: "تحليل بسيط: الرسالة تحتوي على مزيج من العواطف. حاول أن تكون أكثر وضوحاً في التعبير عن مشاعرك.",
+                positive_thoughts: happyCount,
+                negative_thoughts: anxietyCount,
+                angry_thoughts: angryCount
+            };
+        }
+        
+        function updateEmotionStats(analysisResult) {
+            emotionStats.totalMessages++;
+            emotionStats.positiveThoughts += analysisResult.positive_thoughts;
+            emotionStats.negativeThoughts += analysisResult.negative_thoughts;
+            emotionStats.angryThoughts += analysisResult.angry_thoughts;
+            
+            // Update cumulative percentages
+            const totalThoughts = emotionStats.positiveThoughts + emotionStats.negativeThoughts + emotionStats.angryThoughts;
+            
+            if (totalThoughts > 0) {
+                emotionStats.emotionPercentages.happiness = Math.round((emotionStats.positiveThoughts / totalThoughts) * 100);
+                emotionStats.emotionPercentages.anxiety = Math.round((emotionStats.negativeThoughts / totalThoughts) * 100);
+                emotionStats.emotionPercentages.anger = Math.round((emotionStats.angryThoughts / totalThoughts) * 100);
+            }
+            
+            // Store analysis in history
+            aiAnalysisHistory.push({
+                timestamp: new Date().toLocaleTimeString('ar-SA'),
+                message: analysisResult.analysis,
+                percentages: analysisResult
+            });
+        }
+        
+        function updateEmotionDashboard(analysisResult) {
+            // Update emotion bars
+            happyBar.style.width = `${analysisResult.happiness}%`;
+            happyPercentage.textContent = `${analysisResult.happiness}%`;
+            
+            anxietyBar.style.width = `${analysisResult.anxiety}%`;
+            anxietyPercentage.textContent = `${analysisResult.anxiety}%`;
+            
+            angryBar.style.width = `${analysisResult.anger}%`;
+            angryPercentage.textContent = `${analysisResult.anger}%`;
+            
+            // Determine dominant emotion
+            let dominant = 'happiness';
+            let maxPercentage = analysisResult.happiness;
+            
+            if (analysisResult.anxiety > maxPercentage) {
+                dominant = 'anxiety';
+                maxPercentage = analysisResult.anxiety;
+            }
+            if (analysisResult.anger > maxPercentage) {
+                dominant = 'anger';
+                maxPercentage = analysisResult.anger;
+            }
+            
+            // Update dominant emotion display
+            updateDominantEmotion(dominant, maxPercentage);
+            
+            // Update AI analysis text
+            aiAnalysis.textContent = analysisResult.analysis;
+            
+            // Update thoughts list
+            updateThoughtsList(analysisResult);
+        }
+        
+        function updateDominantEmotion(emotion, percentage) {
+            const emotionData = {
+                happiness: { text: "سعيد 😊", class: "dominant-happy" },
+                anxiety: { text: "قلق 😰", class: "dominant-anxiety" },
+                anger: { text: "غاضب 😡", class: "dominant-angry" }
+            };
+            
+            if (percentage > 0) {
+                dominantEmotion.textContent = `${emotionData[emotion].text} (${percentage}%)`;
+                dominantEmotion.className = `dominant-emotion ${emotionData[emotion].class}`;
+            } else {
+                dominantEmotion.textContent = "محايد 😐";
+                dominantEmotion.className = "dominant-emotion";
+                dominantEmotion.style.background = "#9E9E9E";
+            }
+        }
+        
+        function updateThoughtsList(analysisResult) {
+            thoughtsList.innerHTML = `
+                <li>أفكار إيجابية: <span class="positive">${analysisResult.positive_thoughts}</span></li>
+                <li>أفكار سلبية: <span class="negative">${analysisResult.negative_thoughts}</span></li>
+                <li>أفكار غاضبة: <span class="angry">${analysisResult.angry_thoughts}</span></li>
+            `;
+        }
+        
+        // === FOUCHIKA FUNCTIONS ===
+        function createMoneyAnimation() {
+            const money = document.createElement('div');
+            money.className = 'money-float';
+            money.textContent = '💰';
+            money.style.left = `${Math.random() * 300 + 100}px`;
+            money.style.top = '400px';
+            gameContainer.appendChild(money);
+            
+            setTimeout(() => {
+                gameContainer.removeChild(money);
+            }, 2000);
+        }
+        
+        // === FOUCHIKA AI RESPONSE ===
+        async function getFouchikaResponse(message) {
+            try {
+                chatHistory.push({ role: "user", content: message });
+                
+                // Arabic system prompt - NO MOOD MENTION
+                const systemPrompt = `أنت فوشيكا، الشخصية الكوميدية التونسية من مسلسل "شوفلي حال". أنت بخيل، طماع، وتفكر في المال دائماً. تتكلم باللهجة التونسية وتستخدم تعابير مثل "ياه ياه"، "تخيل"، "خذني خذك".
+
+تحدث فقط باللهجة التونسية. إذا ذكر المستخدم المال أو الصفقات، ابدء حماسك واقترح صفقات.`;
+
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${API_KEY}`,
+                        'HTTP-Referer': window.location.href,
+                        'X-Title': 'Fouchika - Choufli Hal'
+                    },
+                    body: JSON.stringify({
+                        model: 'deepseek/deepseek-chat',
+                        messages: [
+                            { 
+                                role: "system", 
+                                content: systemPrompt
+                            },
+                            ...chatHistory
+                        ],
+                        temperature: 0.8,
+                        max_tokens: 500
+                    })
+                });
+                
+                if (!response.ok) {
+                    throw new Error('مشكلة في الإتصال');
+                }
+                
+                const data = await response.json();
+                let aiResponse = data.choices[0].message.content;
+                
+                chatHistory.push({ role: "assistant", content: aiResponse });
+                
+                // Check for money mentions
+                const moneyWords = ['فلوس', 'مال', 'دينار', 'قروش', 'مصاريف', 'ثمن', 'سعر'];
+                if (moneyWords.some(word => message.toLowerCase().includes(word))) {
+                    moneyMentioned = true;
+                    createMoneyAnimation();
+                }
+                
+                return aiResponse;
+                
+            } catch (error) {
+                console.error('AI Error:', error);
+                return "ياه ياه! الشبكة مش عاجبانيش اليوم! والله مش عارف أرد عليك! جرب مرة أخرى يا خويا!";
+            }
+        }
+        
+        function displayMessage(text, isUser = false) {
+            if (isUser) {
+                messageBox.innerHTML = `<strong>أنت:</strong> ${text}`;
+            } else {
+                messageBox.innerHTML = `<strong>فوشيكا:</strong> ${text}`;
+            }
+        }
+        
+        function displayThinking() {
+            messageBox.innerHTML = `<strong>فوشيكا:</strong> <span class="thinking">...اصبر خن نخمم؟</span>`;
+        }
+        
+        // === GAME FUNCTIONS ===
+        window.addEventListener('load', function() {
+            blackScreen.style.transition = 'opacity 2s ease';
+            blackScreen.style.opacity = '0';
+            
+            setTimeout(function() {
+                blackScreen.style.display = 'none';
+            }, 2000);
+            
+            // Initialize with Arabic opening
+            chatHistory.push({
+                role: "assistant",
+                content: "ياه ياه! وينك كنت؟ تعال شوفني! أنا فوشيكا من 'شوفلي حال'! عندي صفقات وفلوس! تخيل معايا!"
+            });
+        });
+        
+        character.addEventListener('click', function(e) {
+            e.stopPropagation();
+            if (!isTalking) {
+                isTalking = true;
+                character.classList.add('big');
+                dialogueBox.style.display = 'flex';
+                
+                displayMessage("ياه ياه! وينك كنت؟ تعال شوفني! أنا فوشيكا من 'شوفلي حال'، عندي صفقات وفلوس! تخيل معايا!");
+                
+                setTimeout(() => {
+                    userInput.focus();
+                    createMoneyAnimation();
+                }, 300);
+            }
+        });
+        
+        function closeConversation() {
+            if (!dealCompleted) {
+                displayMessage("تمشيش هكذا! عندي صفقة رابحة، تخيل! نتعاوضو شوي!");
+                setTimeout(() => {
+                    isTalking = false;
+                    character.classList.remove('big');
+                    dialogueBox.style.display = 'none';
+                    userInput.value = '';
+                }, 2000);
+            } else {
+                isTalking = false;
+                character.classList.remove('big');
+                dialogueBox.style.display = 'none';
+                userInput.value = '';
+            }
+        }
+        
+        closeBtn.addEventListener('click', closeConversation);
+        
+        // === SEND MESSAGE FUNCTION ===
+        async function sendMessage() {
+            const message = userInput.value.trim();
+            if (!message) return;
+            
+            // Show user message immediately
+            displayMessage(message, true);
+            userInput.value = '';
+            sendBtn.disabled = true;
+            userInput.disabled = true;
+            
+            // Show AI analysis status
+            aiStatus.textContent = "🔄 جاري تحليل أفكارك...";
+            
+            // Start both AI analyses in parallel
+            displayThinking();
+            
+            try {
+                // Run both AI calls in parallel
+                const [emotionAnalysis, fouchikaResponse] = await Promise.all([
+                    analyzeThoughtsWithAI(message),
+                    getFouchikaResponse(message)
+                ]);
+                
+                // Update dashboard with emotion analysis
+                updateEmotionDashboard(emotionAnalysis);
+                
+                // Show Fouchika's response
+                displayMessage(fouchikaResponse);
+                
+            } catch (error) {
+                console.error('Error in parallel processing:', error);
+                // Try to get at least Fouchika's response
+                const fouchikaResponse = await getFouchikaResponse(message);
+                displayMessage(fouchikaResponse);
+            }
+            
+            sendBtn.disabled = false;
+            userInput.disabled = false;
+            userInput.focus();
+            
+            // Check if a deal was made
+            const dealWords = ['اتفقنا', 'صفقة', 'عقد', 'نعم', 'موافق', 'تمام', 'أوافق', 'ان شاء الله'];
+            if (dealWords.some(word => message.toLowerCase().includes(word)) && moneyMentioned) {
+                dealCompleted = true;
+                
+                setTimeout(() => {
+                    displayMessage("ياه ياه! ربحنا والله! تعال حبيبي! دابا نشوفو الفلوس وين رايحين! خذني خذك!");
+                    
+                    setTimeout(() => {
+                        closeConversation();
+                        character.style.opacity = "0.5";
+                        character.style.cursor = "default";
+                        character.style.pointerEvents = "none";
+                        
+                        // Show multiple money animations
+                        for(let i = 0; i < 5; i++) {
+                            setTimeout(() => createMoneyAnimation(), i * 300);
+                        }
+                        
+                        // Final message and teleport arrow
+                        setTimeout(() => {
+                            dialogueBox.style.display = 'flex';
+                            displayMessage("ربي يبارك! الصفقة تمت! دابا روح شوف الصفقة الجاية... اتبع السهم اللامع يا خويا!");
+                            setTimeout(() => {
+                                dialogueBox.style.display = 'none';
+                                teleportArrow.classList.add('active');
+                            }, 4000);
+                        }, 2000);
+                    }, 3000);
+                }, 1000);
+            }
+        }
+        
+        sendBtn.addEventListener('click', sendMessage);
+        userInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter' && !sendBtn.disabled) {
+                sendMessage();
+            }
+        });
+        
+        teleportArrow.addEventListener('click', function(e) {
+            e.stopPropagation();
+            
+            setTimeout(() => {
+                scene2Background.classList.add('show');
+                character.style.display = 'none';
+                dialogueBox.style.display = 'none';
+                teleportArrow.style.display = 'none';
+                moodDashboard.classList.remove('show');
+            }, 1500);
+        });
+        
+        // Dashboard controls
+        dashboardToggle.addEventListener('click', () => {
+            moodDashboard.classList.toggle('show');
+        });
+        
+        closeDashboard.addEventListener('click', () => {
+            moodDashboard.classList.remove('show');
+        });
+        
+        character.style.cursor = 'pointer';
+    </script>
+</body>
+</html>
